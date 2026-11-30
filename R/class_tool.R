@@ -516,8 +516,28 @@ Tool <- R6::R6Class(
         "..selected_subpillars", "..available_subpillars",
         "..selected_sectors", "..available_sectors",
         "..revised_survey", "..revised_choices", "..revised_settings",
-        "..issues"
+        "..issues", "..presets"
       )
+    },
+
+    ..additional_call_fields = function() {
+      c("filter_survey_by_indicator",
+        "update_choice_list",
+        "update_settings",
+        "vaildate",
+        "get_choices_for_list",
+        "get_choice_list_names",
+        "get_summary_survey_length",
+        "..empty_issues",
+        "..has_question",
+        "..get_question",
+        "..add_question",
+        "..remove_question",
+        "..update_question",
+        "..add_choice",
+        "..remove_choice",
+        "..update_choice")
+
     },
 
     ..additional_set_fields = function() {

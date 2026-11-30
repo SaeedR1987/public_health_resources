@@ -50,7 +50,8 @@ public = list(
       choices = choices,
       settings = settings
     )
-    private$..tool_type <- "household"
+
+    self$set(field = "..tool_type", value = "household")
 
     private$..phr_try({
 
@@ -91,4 +92,5 @@ public = list(
     invisible(self)
   }
 )
+
 )
