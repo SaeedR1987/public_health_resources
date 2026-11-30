@@ -303,3 +303,33 @@ wash_analytics$tables$plausibility$penalty_summary
 wash_analytics$run_outputs()
 
 wash_analytics$visualizations$overall$fcs_overall
+
+
+# Test 6: Testing Tools ####
+
+hh_tool <- HouseholdTool$new(name = "test_tool")
+
+head(hh_tool$get(field = "..survey"))
+head(hh_tool$get(field = "..revised_survey"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
