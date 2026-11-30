@@ -52,8 +52,9 @@ public = list(
       choices = choices,
       settings = settings
     )
-    private$.tool_type <- "key_informant"
-    private$.kii_type <- kii_type
+
+    self$set(field = "..tool_type", value = "key_informant")
+    self$set(field = "..kii_type", value = kii_type)
 
     # Load the bundled default KII tool template if no overrides given
     if (is.null(survey) && is.null(choices)) {
@@ -64,7 +65,7 @@ public = list(
             package = "phr"
           )
           if (nchar(default_path) > 0) {
-            private$.load_default_tool(default_path)
+            private$..load_default_tool(default_path)
           }
         },
         step = "Loading default key informant tool"
@@ -85,37 +86,6 @@ public = list(
       )
     )
     invisible(self)
-  },
-
-  #' @description
-  #' Get the KII type.
-  #' @return Character string with KII type.
-  get_kii_type = function() {
-    private$.kii_type
-  },
-
-  #' @description
-  #' Set the KII type.
-  #' @param kii_type Character string for KII type.
-  #' @return Invisibly returns self for method chaining.
-  set_kii_type = function(kii_type) {
-    origin <- "KeyInformantTool$set_kii_type"
-    private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting set_kii_type.")
-    valid_types <- c("general", "community", "health", "fsl", "wash",
-                     "nutrition", "market", "service_provider")
-    if (!kii_type %in% valid_types) {
-      msg <- paste("KII type", kii_type, "is not a recognized type.",
-                   "Valid types:", paste(valid_types, collapse = ", "))
-      private$..touch(log = TRUE, touch = FALSE, name = origin, display = FALSE, message = msg)
-      warning(msg)
-    }
-    private$.kii_type <- kii_type
-    private$..touch(log = TRUE, touch = TRUE, name = origin, message = paste0("KII type set to '", kii_type, "'."))
-    invisible(self)
   }
-),
-
-private = list(
-  .kii_type = NULL
 )
 )

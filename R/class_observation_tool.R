@@ -55,8 +55,9 @@ public = list(
       choices = choices,
       settings = settings
     )
-    private$.tool_type <- "observation"
-    private$.observation_type <- observation_type
+
+    self$set(field = "..tool_type", value = "observation")
+    self$set(field = "..observation_type", value = observation_type)
 
     # Load the bundled default observation tool template if no overrides given
     if (is.null(survey) && is.null(choices)) {
@@ -67,10 +68,10 @@ public = list(
             package = "phr"
           )
           if (nchar(default_path) > 0) {
-            private$.load_default_tool(default_path)
+            private$..load_default_tool(default_path)
           }
         },
-        step = "Loading default observation tool"
+        step = private$..phr_txt("Loading default observation tool")
       )
       if (phrutils::phr_failed(result)) {
         private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
@@ -88,54 +89,7 @@ public = list(
       )
     )
     invisible(self)
-  },
-
-  #' @description
-  #' Get the observation type.
-  #' @return Character string with observation type.
-  get_observation_type = function() {
-    private$.observation_type
-  },
-
-  #' @description
-  #' Set the observation type.
-  #' @param observation_type Character string for observation type.
-  #' @return Invisibly returns self for method chaining.
-  set_observation_type = function(observation_type) {
-    origin <- "ObservationTool$set_observation_type"
-    private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting set_observation_type.")
-    valid_types <- c("general", "water_point", "latrine", "health_facility",
-                     "nutrition_facility", "market", "community", "livelihoods",
-                     "graves")
-    if (!observation_type %in% valid_types) {
-      msg <- paste("Observation type", observation_type, "is not a recognized type.",
-                   "Valid types:", paste(valid_types, collapse = ", "))
-      private$..touch(log = TRUE, touch = FALSE, name = origin, display = FALSE, message = msg)
-      warning(msg)
-    }
-    private$.observation_type <- observation_type
-    private$..touch(log = TRUE, touch = TRUE, name = origin, message = paste0("Observation type set to '", observation_type, "'."))
-    invisible(self)
-  },
-
-  #' @description
-  #' Get observation checklist items.
-  #' Filters for yes/no or binary questions typically used in checklists.
-  #' @return Data frame with checklist-type questions.
-  get_checklist_items = function() {
-    survey <- self$survey
-    if (!"type" %in% names(survey)) {
-      return(data.frame())
-    }
-
-    # Look for select_one yes_no or similar binary choices
-    is_binary <- grepl("select_one\\s+(yes_?no|yesno|binary|true_?false)", survey$type,
-                       ignore.case = TRUE)
-    survey[is_binary, , drop = FALSE]
   }
-),
+)
+)
 
-private = list(
-  .observation_type = NULL
-)
-)
