@@ -179,6 +179,7 @@ Tool <- R6::R6Class(
 
           private$.selected_indicators <- character(0)
           private$.validation_errors <- list()
+          private$..issues <- private$.empty_issues()
         },
         step = "Initializing tool sheets"
       )
@@ -785,6 +786,7 @@ Tool <- R6::R6Class(
       origin <- "Tool$validate"
       private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting validate.")
       private$.validation_errors <- list()
+      private$..issues <- private$.empty_issues()
 
       result <- private$..phr_try_step(
         {
@@ -855,7 +857,8 @@ Tool <- R6::R6Class(
         "selected_pillars", "available_pillars",
         "selected_subpillars", "available_subpillars",
         "selected_sectors", "available_sectors",
-        "revised_survey", "revised_choices", "revised_settings"
+        "revised_survey", "revised_choices", "revised_settings",
+        "..issues"
       )
     },
 
@@ -867,6 +870,49 @@ Tool <- R6::R6Class(
     .tool_type = NULL,
     .selected_indicators = NULL,
     .validation_errors = NULL,
+
+    # Data frame of the issues found by the last validate() run
+    # (columns: check, sheet, row, column, message).
+    ..issues = NULL,
+
+    .empty_issues = function() {
+      data.frame(
+        check = character(0),
+        sheet = character(0),
+        row = integer(0),
+        column = character(0),
+        message = character(0),
+        stringsAsFactors = FALSE
+      )
+    },
+
+    # Store issues found by a .validate_*() method, both in the legacy
+    # `.validation_errors` list and in the `..issues` data frame.
+    .record_issues = function(issues, check, sheet) {
+      if (length(issues) == 0L) {
+        return(invisible(NULL))
+      }
+      private$.validation_errors <- c(private$.validation_errors, issues)
+      pick <- function(x, default) {
+        if (is.null(x) || length(x) == 0L) default else x[[1L]]
+      }
+      new <- do.call(rbind, lapply(issues, function(i) {
+        data.frame(
+          check = check,
+          sheet = sheet,
+          row = as.integer(pick(i$row, NA_integer_)),
+          column = as.character(pick(i$column, NA_character_)),
+          message = as.character(pick(i$message, NA_character_)),
+          stringsAsFactors = FALSE
+        )
+      }))
+      current <- private$..issues
+      if (is.null(current)) {
+        current <- private$.empty_issues()
+      }
+      private$..issues <- rbind(current, new)
+      invisible(NULL)
+    },
 
     # Load a default XLSForm from an xlsx file.
     # Reads the survey, choices, and settings sheets (if present) and stores
@@ -995,20 +1041,14 @@ Tool <- R6::R6Class(
       # Check required columns
       struct_result <- xlsform_check_required_sheet_cols(sv, sheet = "survey")
       if (!struct_result$valid) {
-        private$.validation_errors <- c(
-          private$.validation_errors,
-          struct_result$issues
-        )
+        private$.record_issues(struct_result$issues, check = "required_columns", sheet = "survey")
       }
 
       # Check group/repeat balance
       if ("type" %in% names(sv)) {
         grp_result <- xlsform_check_group_repeats(sv)
         if (!grp_result$valid) {
-          private$.validation_errors <- c(
-            private$.validation_errors,
-            grp_result$issues
-          )
+          private$.record_issues(grp_result$issues, check = "group_repeat_balance", sheet = "survey")
         }
       }
 
@@ -1016,10 +1056,7 @@ Tool <- R6::R6Class(
       if ("name" %in% names(sv)) {
         dup_result <- xlsform_check_duplicate_names(sv)
         if (!dup_result$valid) {
-          private$.validation_errors <- c(
-            private$.validation_errors,
-            dup_result$issues
-          )
+          private$.record_issues(dup_result$issues, check = "duplicate_names", sheet = "survey")
         }
       }
 
@@ -1055,7 +1092,7 @@ Tool <- R6::R6Class(
               iss$row <- as.integer(i)
               iss
             })
-            private$.validation_errors <- c(private$.validation_errors, issues)
+            private$.record_issues(issues, check = "question_type", sheet = "survey")
           }
         }
       }
@@ -1072,10 +1109,7 @@ Tool <- R6::R6Class(
       # Check required columns
       struct_result <- xlsform_check_required_sheet_cols(ch, sheet = "choices")
       if (!struct_result$valid) {
-        private$.validation_errors <- c(
-          private$.validation_errors,
-          struct_result$issues
-        )
+        private$.record_issues(struct_result$issues, check = "required_columns", sheet = "choices")
         return(invisible(NULL))
       }
 
@@ -1093,13 +1127,14 @@ Tool <- R6::R6Class(
             msg <- private$..phr_txt(
               "Duplicate choice names in list '{list_nm}': {paste(unique(dup_names), collapse = ', ')}"
             )
-            private$.validation_errors <- c(
-              private$.validation_errors,
+            private$.record_issues(
               list(list(
                 row = NA_integer_,
                 column = "name",
                 message = msg
-              ))
+              )),
+              check = "duplicate_choice_names",
+              sheet = "choices"
             )
           }
         }
@@ -1123,10 +1158,7 @@ Tool <- R6::R6Class(
 
       result <- xlsform_check_choice_references(sv, ch)
       if (!result$valid) {
-        private$.validation_errors <- c(
-          private$.validation_errors,
-          result$issues
-        )
+        private$.record_issues(result$issues, check = "choice_references", sheet = "survey")
       }
       invisible(NULL)
     },
@@ -1164,7 +1196,7 @@ Tool <- R6::R6Class(
           iss$message <- paste0("[revised] ", iss$message)
           iss
         })
-        private$.validation_errors <- c(private$.validation_errors, issues)
+        private$.record_issues(issues, check = "revised_choice_references", sheet = "revised_survey")
       }
       invisible(NULL)
     },
