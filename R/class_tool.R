@@ -436,9 +436,7 @@ Tool <- R6::R6Class(
         on_error = "abort",
         origin = paste0(private$..name, "$get_choice_list_names")
       )
-    },
-
-
+    }
   ),
 
   private = list(
