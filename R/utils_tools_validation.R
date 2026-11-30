@@ -648,7 +648,15 @@ xlsform_check_required_sheet_cols <- function(
     )
   }
 
-  missing_cols <- setdiff(cols_needed, names(df))
+  missing_cols <- cols_needed[
+    !vapply(cols_needed, function(col) {
+      if (col == "label") {
+        any(grepl("^label", names(df)))
+      } else {
+        col %in% names(df)
+      }
+    }, logical(1))
+  ]
 
   if (length(missing_cols) == 0L) {
     return(list(valid = TRUE, issues = list()))
@@ -1261,4 +1269,158 @@ xlsform_check_undefined_references <- function(
   }
 
   list(valid = length(issues) == 0L, issues = issues)
+}
+
+# 15. Check Variable Undefined Forward Reference ####
+
+#' @title Check for Undefined or Forward Variable References
+#'
+#' @description
+#' Scans an XLSForm expression column (e.g. relevant, calculation,
+#' constraint) for ${...} references and verifies that:
+#'
+#' 1. Every referenced variable exists in the survey name column.
+#' 2. Every referenced variable is declared before the row where it is
+#'    first used.
+#'
+#' @param df A data frame representing the XLSForm survey sheet.
+#' @param check_col Character string naming the column to scan.
+#' @param name_col Character string naming the variable name column
+#'   (default "name").
+#'
+#' @return A list with:
+#' \describe{
+#'   \item{valid}{TRUE when no issues are found.}
+#'   \item{issues}{List of issue items containing row and message.}
+#' }
+#'
+#' @export
+xlsform_check_variable_order <- function(
+    df,
+    check_col,
+    name_col = "name"
+) {
+
+  origin <- "xlsform_check_variable_order"
+
+  phrutils::phr_assert(
+    is.data.frame(df),
+    "Argument `df` must be a data frame.",
+    origin = origin
+  )
+
+  phrutils::phr_assert(
+    is.character(check_col) &&
+      length(check_col) == 1L &&
+      check_col %in% names(df),
+    paste0("Column '", check_col, "' not found in `df`."),
+    origin = origin
+  )
+
+  phrutils::phr_assert(
+    is.character(name_col) &&
+      length(name_col) == 1L &&
+      name_col %in% names(df),
+    paste0("Column '", name_col, "' not found in `df`."),
+    origin = origin
+  )
+
+
+  # First declaration row for every variable
+
+
+  names_vec <- as.character(df[[name_col]])
+
+  declared_rows <- stats::setNames(
+    which(
+      !is.na(names_vec) &
+        trimws(names_vec) != ""
+    ),
+    names_vec[
+      !is.na(names_vec) &
+        trimws(names_vec) != ""
+    ]
+  )
+
+  issues <- list()
+
+
+  # Scan each row of target column
+
+
+  for (i in seq_len(nrow(df))) {
+
+    refs <- xlsform_extract_variables(df[[check_col]][i])
+
+    if (length(refs) == 0L) {
+      next
+    }
+
+    refs <- unique(refs)
+
+    for (ref in refs) {
+
+
+      # Not declared anywhere
+
+
+      if (!ref %in% names(declared_rows)) {
+
+        msg <- paste0(
+          "Row ",
+          i,
+          ": variable '${",
+          ref,
+          "}' is referenced in column '",
+          check_col,
+          "' but is not declared in the '",
+          name_col,
+          "' column."
+        )
+
+        issues <- c(
+          issues,
+          list(list(
+            row = as.integer(i),
+            message = phr_txt(msg, default = msg)
+          ))
+        )
+
+        next
+      }
+
+
+      # Declared after use
+
+
+      declared_row <- declared_rows[[ref]]
+
+      if (declared_row >= i) {
+
+        msg <- paste0(
+          "Row ",
+          i,
+          ": variable '${",
+          ref,
+          "}' is referenced before it is declared. ",
+          "First declaration occurs at row ",
+          declared_row,
+          "."
+        )
+
+        issues <- c(
+          issues,
+          list(list(
+            row = as.integer(i),
+            message = phr_txt(msg, default = msg)
+          ))
+        )
+      }
+    }
+  }
+
+  list(
+    valid = length(issues) == 0L,
+    issues = issues
+  )
 }

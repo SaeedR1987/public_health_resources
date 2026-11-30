@@ -505,6 +505,9 @@ Tool <- R6::R6Class(
     #   construction.
     ..revised_settings = NULL,
 
+    # @field ..presets named list of indicator codes for preset tool combinations
+    ..presents = NULL,
+
     ..additional_get_fields = function() {
       c(
         "..validated","..survey", "..choices", "..settings",
@@ -709,6 +712,14 @@ Tool <- R6::R6Class(
         dup_result <- xlsform_check_duplicate_names(sv)
         if (!dup_result$valid) {
           private$..record_issues(dup_result$issues, check = "duplicate_names", sheet = "survey")
+        }
+      }
+
+      # Check for Undefined or Forward References in relevant column
+      if ("relevant" %in% names(sv)) {
+        result <- xlsform_check_variable_order(sv, check_col = "relevant", name_col = "name")
+        if (!dup_result$valid) {
+          private$..record_issues(result$issues, check = "duplicate_names", sheet = "survey")
         }
       }
 
