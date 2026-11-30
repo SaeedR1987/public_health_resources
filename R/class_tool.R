@@ -62,55 +62,7 @@ if (!exists("%||%", mode = "function")) {
 Tool <- R6::R6Class(
   "Tool",
   inherit = Asset,
-  cloneable = TRUE,
   public = list(
-    #' @field survey Data frame containing the survey sheet of the XLSForm .
-    survey = NULL,
-
-    #' @field choices Data frame containing the choices sheet of the XLSForm.
-    choices = NULL,
-
-    #' @field settings Data frame containing the settings sheet of the XLSForm.
-    settings = NULL,
-
-    #' @field selected_indicator_codes A vector of user selected indicator codes .
-    selected_indicator_codes = NULL,
-
-    #' @field available_indicator_codes A vector of user available indicator codes .
-    available_indicator_codes = NULL,
-
-    #' @field selected_pillars A vector of user selected pillars .
-    selected_pillars = NULL,
-
-    #' @field available_pillars A vector of available pillars to the user.
-    available_pillars = NULL,
-
-    #' @field selected_subpillars A vector of user selected sub pillars .
-    selected_subpillars = NULL,
-
-    #' @field available_subpillars A vector of available sub pillars to the user.
-    available_subpillars = NULL,
-
-    #' @field selected_sectors A vector of user selected sectors .
-    selected_sectors = NULL,
-
-    #' @field available_sectors A vector of available sectors to the user .
-    available_sectors = NULL,
-
-    #' @field revised_survey Working copy of the survey sheet, updated by filter
-    #'   or modification methods.  Initialised as a copy of \code{survey} on
-    #'   construction.
-    revised_survey = NULL,
-
-    #' @field revised_choices Working copy of the choices sheet, updated by
-    #'   filter or modification methods.  Initialised as a copy of \code{choices}
-    #'   on construction.
-    revised_choices = NULL,
-
-    #' @field revised_settings Working copy of the settings sheet, updated by
-    #'   modification methods.  Initialised as a copy of \code{settings} on
-    #'   construction.
-    revised_settings = NULL,
 
     # Initialization
 
@@ -130,15 +82,15 @@ Tool <- R6::R6Class(
     ) {
       origin <- "Tool$initialize"
       super$initialize()
-      private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Started initialization of Tool.")
-      private$.name <- name %||% "Untitled Tool"
-      private$.tool_type <- "generic"
+      private$..touch(log = TRUE, touch = FALSE, name = origin, message = private$..phr_txt("Started initialization of Tool."))
+      private$..name <- name %||% "Untitled Tool"
+      private$..tool_type <- "generic"
 
       result <- private$..phr_try_step(
         {
           # Initialize data frames with required columns if not provided
-          self$survey <- if (!is.null(survey)) {
-            private$.validate_survey_structure(survey)
+          private$..survey <- if (!is.null(survey)) {
+            private$..validate_survey_structure(survey)
             survey
           } else {
             data.frame(
@@ -149,8 +101,8 @@ Tool <- R6::R6Class(
             )
           }
 
-          self$choices <- if (!is.null(choices)) {
-            private$.validate_choices_structure(choices)
+          private$..choices <- if (!is.null(choices)) {
+            private$..validate_choices_structure(choices)
             choices
           } else {
             data.frame(
@@ -161,7 +113,7 @@ Tool <- R6::R6Class(
             )
           }
 
-          self$settings <- if (!is.null(settings)) {
+          private$..settings <- if (!is.null(settings)) {
             settings
           } else {
             data.frame(
@@ -173,15 +125,14 @@ Tool <- R6::R6Class(
           }
 
           # Populate revised copies from the originals
-          self$revised_survey <- self$survey
-          self$revised_choices <- self$choices
-          self$revised_settings <- self$settings
+          private$..revised_survey <- private$..survey
+          private$..revised_choices <- private$..choices
+          private$..revised_settings <- private$..settings
 
-          private$.selected_indicators <- character(0)
-          private$.validation_errors <- list()
-          private$..issues <- private$.empty_issues()
+          private$..selected_indicators <- character(0)
+          private$..issues <- private$..empty_issues()
         },
-        step = "Initializing tool sheets"
+        step = private$..phr_txt("Initializing tool sheets")
       )
       if (phrutils::phr_failed(result)) {
         private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
@@ -190,126 +141,13 @@ Tool <- R6::R6Class(
 
       private$..touch(
         log = TRUE,
-        touch = FALSE,
+        touch = TRUE,
         name = origin,
         message = paste0(
-          "Completed initialization of Tool (", nrow(self$survey), " survey row(s), ",
-          nrow(self$choices), " choice row(s))."
+          private$..phr_txt("Completed initialization of Tool ("), nrow(self$survey), private$..phr_txt(" survey row(s), "),
+          nrow(self$choices), private$..phr_txt(" choice row(s)).")
         )
       )
-      invisible(self)
-    },
-
-    # Data Accessors
-
-    #' @description
-    #' Update tool modification metadata timestamps.
-    #' @return Invisibly returns \code{self}.
-    touch = function() {
-      private$..touch()
-      invisible(self)
-    },
-
-    #' @description
-    #' Get the tool name.
-    #' @return Character string with tool name.
-    get_name = function() {
-      private$.name
-    },
-
-    #' @description
-    #' Set the tool name.
-    #' @param new_name Character string for the tool name.
-    #' @return Invisibly returns self for method chaining.
-    set_name = function(new_name) {
-      origin <- "Tool$set_name"
-      private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting set_name.")
-      result <- private$..phr_try_step(
-        {
-          if (
-            !is.character(new_name) || length(new_name) != 1 || nchar(new_name) == 0
-          ) {
-            stop("Tool name must be a non-empty character string")
-          }
-          private$.name <- new_name
-        },
-        step = "Setting tool name"
-      )
-      if (phrutils::phr_failed(result)) {
-        private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
-        phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
-      }
-      private$..touch(log = TRUE, touch = TRUE, name = origin, message = paste0("Tool name set to '", new_name, "'."))
-      invisible(self)
-    },
-
-    #' @description
-    #' Get the tool type.
-    #' @return Character string indicating the tool type.
-    get_tool_type = function() {
-      private$.tool_type
-    },
-
-    # Tool Modification Methods
-
-    #' @description
-    #' Change the default language stored in the revised_settings data frame.
-    #' Updates the \code{default_language} column of \code{revised_settings}.
-    #' Allowable options: \code{"english"}, \code{"french"}, \code{"arabic"},
-    #' \code{"spanish"} (case-insensitive).
-    #' @param language Character string for the new default language.
-    #' @return Invisibly returns self for method chaining.
-    change_default_language = function(language) {
-      origin <- "Tool$change_default_language"
-      private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting change_default_language.")
-      language_title <- NULL
-      result <- private$..phr_try_step(
-        {
-          allowable <- c("english", "french", "arabic", "spanish")
-          allowable_title <- c("English", "French", "Arabic", "Spanish")
-          if (
-            !is.character(language) || length(language) != 1 || nchar(language) == 0
-          ) {
-            stop("language must be a non-empty character string")
-          }
-          if (!tolower(language) %in% allowable) {
-            stop(paste0(
-              "language must be one of: ",
-              paste(allowable_title, collapse = ", "),
-              ". Got: '",
-              language,
-              "'"
-            ))
-          }
-          # Store normalised to title-case
-          language_norm <- tolower(language)
-          language_title <- paste0(
-            toupper(substring(language_norm, 1, 1)),
-            substring(language_norm, 2)
-          )
-          if (is.null(self$revised_settings) || nrow(self$revised_settings) == 0) {
-            # Create a single-row revised_settings frame when none exists
-            self$revised_settings <- data.frame(
-              form_title = NA_character_,
-              form_id = NA_character_,
-              version = NA_character_,
-              default_language = language_title,
-              stringsAsFactors = FALSE
-            )
-          } else {
-            if (!"default_language" %in% names(self$revised_settings)) {
-              self$revised_settings[["default_language"]] <- NA_character_
-            }
-            self$revised_settings[["default_language"]] <- language_title
-          }
-        },
-        step = "Changing default language"
-      )
-      if (phrutils::phr_failed(result)) {
-        private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
-        phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
-      }
-      private$..touch(log = TRUE, touch = TRUE, name = origin, message = paste0("Default language set to '", language_title, "'."))
       invisible(self)
     },
 
@@ -354,11 +192,13 @@ Tool <- R6::R6Class(
           # (10000 is already included via indicator_codes at this point)
           all_filter_codes <- unique(c(indicator_codes, special_codes))
 
-          sv <- self$survey
+          sv <- private$..survey
 
           if (nrow(sv) == 0 || !"indicator_code" %in% names(sv)) {
-            self$revised_survey <- sv
-            self$revised_choices <- self$choices
+
+            self$set(field = "..revised_survey", value = sv)
+            self$set(field = "..revised_choices", value = private$..choices)
+
           } else {
             # Build a regex pattern that matches any of the indicator codes as
             # whole values in a possibly comma-separated cell.
@@ -367,13 +207,13 @@ Tool <- R6::R6Class(
             col_vals <- as.character(sv[["indicator_code"]])
             is_selected <- !is.na(col_vals) & grepl(pattern, col_vals)
 
-            self$revised_survey <- sv[is_selected, , drop = FALSE]
-            self$revised_choices <- private$.filter_choices_from_survey(
+            self$set(field = "..revised_survey", value = sv[is_selected, , drop = FALSE])
+            self$set(field = "..revised_choices", value = private$..filter_choices_from_survey(
               all_filter_codes
-            )
+            ))
           }
         },
-        step = "Filtering survey by indicator"
+        step = private$..phr_txt("Filtering survey by indicator")
       )
       if (phrutils::phr_failed(result)) {
         private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
@@ -384,8 +224,8 @@ Tool <- R6::R6Class(
         touch = TRUE,
         name = origin,
         message = paste0(
-          "Filtered survey to ", nrow(self$revised_survey), " of ", nrow(self$survey),
-          " row(s) and choices to ", nrow(self$revised_choices), " of ", nrow(self$choices), " row(s)."
+          private$..phr_txt("Filtered survey to "), nrow(private$..revised_survey), private$..phr_txt(" of "), nrow(private$..survey),
+          private$..phr_txt(" row(s) and choices to "), nrow(private$..revised_choices), private$..phr_txt(" of "), nrow(private$..choices), private$..phr_txt(" row(s).")
         )
       )
       invisible(self)
@@ -402,8 +242,8 @@ Tool <- R6::R6Class(
     #'   added/overwritten with the value of \code{list_name}.
     #' @return Invisibly returns self for method chaining.
     update_choice_list = function(list_name, new_choices) {
-      origin <- "Tool$update_choice_list"
-      private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting update_choice_list.")
+      origin <- private$..phr_txt("Tool$update_choice_list")
+      private$..touch(log = TRUE, touch = FALSE, name = origin, message = private$..phr_txt("Starting update_choice_list for list {list_name} in tool {private$..name}."))
       result <- private$..phr_try_step(
         {
           if (
@@ -411,13 +251,13 @@ Tool <- R6::R6Class(
               length(list_name) != 1 ||
               nchar(list_name) == 0
           ) {
-            stop("list_name must be a non-empty character string")
+            stop(private$..phr_txt("list_name must be a non-empty character string"))
           }
           if (!is.data.frame(new_choices)) {
-            stop("new_choices must be a data.frame")
+            stop(private$..phr_txt("new_choices must be a data.frame"))
           }
           if (!"name" %in% names(new_choices)) {
-            stop("new_choices must have a 'name' column")
+            stop(private$..phr_txt("new_choices must have a 'name' column"))
           }
 
           # Ensure list_name column is set correctly
@@ -425,11 +265,11 @@ Tool <- R6::R6Class(
 
           # Target: revised_choices (falls back to master choices if revised is empty)
           target <- if (
-            !is.null(self$revised_choices) && nrow(self$revised_choices) > 0
+            !is.null(private$..revised_choices) && nrow(private$..revised_choices) > 0
           ) {
-            self$revised_choices
+            private$..revised_choices
           } else {
-            self$choices
+            private$..choices
           }
 
           # Align columns: add any missing columns as NA
@@ -443,12 +283,12 @@ Tool <- R6::R6Class(
           new_choices <- new_choices[, names(target), drop = FALSE]
 
           # Remove existing entries for this list and append new ones
-          self$revised_choices <- rbind(
+          private$..revised_choices <- rbind(
             target[target$list_name != list_name, , drop = FALSE],
             new_choices
           )
         },
-        step = "Updating choice list"
+        step = private$..phr_txt("Updating choice list")
       )
       if (phrutils::phr_failed(result)) {
         private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
@@ -458,120 +298,9 @@ Tool <- R6::R6Class(
         log = TRUE,
         touch = TRUE,
         name = origin,
-        message = paste0("Replaced choice list '", list_name, "' with ", nrow(new_choices), " entr(ies).")
+        message = paste0(private$..phr_txt("Replaced choice list '"), list_name, private$..phr_txt("' with "), nrow(new_choices), private$..phr_txt(" entr(ies)."))
       )
       invisible(self)
-    },
-
-    #' @description Add/replace a numbered choice list in revised choices.
-    #' @param list_name Character choice list name.
-    #' @param prefix_val Character value prefix.
-    #' @param prefix_lbl Character label prefix.
-    #' @param n Positive integer number of entries.
-    #' @return Invisibly returns \code{self}.
-    add_numbered_list = function(list_name, prefix_val, prefix_lbl, n) {
-      origin <- "Tool$add_numbered_list"
-      private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting add_numbered_list.")
-      result <- private$..phr_try_step(
-        {
-          if (
-            !is.character(list_name) ||
-              length(list_name) != 1L ||
-              !nzchar(list_name)
-          ) {
-            stop("list_name must be a non-empty character string")
-          }
-          if (!is.character(prefix_val) || length(prefix_val) != 1L) {
-            stop("prefix_val must be a single character string")
-          }
-          if (!is.character(prefix_lbl) || length(prefix_lbl) != 1L) {
-            stop("prefix_lbl must be a single character string")
-          }
-          if (!is.numeric(n) || length(n) != 1L || is.na(n) || n < 1L) {
-            stop("n must be a single positive integer")
-          }
-          n <- as.integer(n)
-
-          choices <- if (
-            !is.null(self$revised_choices) && nrow(self$revised_choices) > 0
-          ) {
-            self$revised_choices
-          } else {
-            self$choices
-          }
-          if (is.null(choices)) {
-            choices <- data.frame(
-              list_name = character(0),
-              name = character(0),
-              label = character(0),
-              stringsAsFactors = FALSE
-            )
-          }
-          if ("list_name" %in% names(choices)) {
-            choices <- choices[choices$list_name != list_name, , drop = FALSE]
-          }
-          new_rows <- lapply(seq_len(n), function(i) {
-            row <- data.frame(
-              list_name = list_name,
-              name = paste0(prefix_val, i),
-              label = paste0(prefix_lbl, i),
-              stringsAsFactors = FALSE
-            )
-            for (col in setdiff(names(choices), names(row))) {
-              row[[col]] <- NA
-            }
-            row
-          })
-          new_df <- do.call(rbind, new_rows)
-          all_cols <- union(names(choices), names(new_df))
-          for (col in setdiff(all_cols, names(choices))) {
-            choices[[col]] <- NA
-          }
-          for (col in setdiff(all_cols, names(new_df))) {
-            new_df[[col]] <- NA
-          }
-          self$revised_choices <- rbind(
-            choices[, all_cols, drop = FALSE],
-            new_df[, all_cols, drop = FALSE]
-          )
-        },
-        step = "Adding numbered choice list"
-      )
-      if (phrutils::phr_failed(result)) {
-        private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
-        phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
-      }
-      private$..touch(
-        log = TRUE,
-        touch = TRUE,
-        name = origin,
-        message = paste0("Added choice list '", list_name, "' with ", n, " entr(ies).")
-      )
-      invisible(self)
-    },
-
-    #' @description Add/replace a \code{teams} choice list.
-    #' @param n_teams Positive integer number of teams.
-    #' @return Invisibly returns \code{self}.
-    add_teams_to_choices = function(n_teams) {
-      self$add_numbered_list(
-        list_name = "teams",
-        prefix_val = "team_",
-        prefix_lbl = "Team ",
-        n = n_teams
-      )
-    },
-
-    #' @description Add/replace an \code{enumerators} choice list.
-    #' @param n_enumerators Positive integer number of enumerators.
-    #' @return Invisibly returns \code{self}.
-    add_enumerators_to_choices = function(n_enumerators) {
-      self$add_numbered_list(
-        list_name = "enumerators",
-        prefix_val = "enumerator_",
-        prefix_lbl = "Enumerator ",
-        n = n_enumerators
-      )
     },
 
     #' @description
@@ -580,200 +309,40 @@ Tool <- R6::R6Class(
     #' @param value The new value for the setting.
     #' @return Invisibly returns self for method chaining.
     update_settings = function(key, value) {
-      origin <- "Tool$update_settings"
-      private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting update_settings.")
+      origin <- private$..phr_txt("Tool$update_settings")
+      private$..touch(log = TRUE, touch = FALSE, name = origin, message = private$..phr_txt("Starting update_settings."))
       result <- private$..phr_try_step(
         {
           if (!is.character(key) || length(key) != 1 || nchar(key) == 0) {
-            stop("key must be a non-empty character string")
+            stop(private$..phr_txt("key must be a non-empty character string"))
           }
-          if (nrow(self$settings) == 0) {
+          if (nrow(private$..revised_settings) == 0) {
             # Create a single-row settings frame when none exists
-            self$settings <- data.frame(
+            self$set(field = "..revised_settings", value = data.frame(
               form_title = NA_character_,
               form_id = NA_character_,
               version = NA_character_,
               stringsAsFactors = FALSE
-            )
+            ))
           }
-          if (!key %in% names(self$settings)) {
-            self$settings[[key]] <- NA
+          if (!key %in% names(private$..revised_settings)) {
+            private$..revised_settings[[key]] <- NA
           }
-          self$settings[[key]] <- value
+          private$..revised_settings[[key]] <- value
         },
-        step = "Updating settings"
+        step = private$..phr_txt("Updating settings")
       )
       if (phrutils::phr_failed(result)) {
         private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
         phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
       }
-      private$..touch(log = TRUE, touch = TRUE, name = origin, message = paste0("Updated setting '", key, "'."))
+      private$..touch(log = TRUE, touch = TRUE, name = origin, message = paste0(private$..phr_txt("Updated setting '"), key, "'."))
       invisible(self)
     },
 
-    # Indicator Filtering
 
-    #' @description
-    #' Return a unique integer vector of all indicator codes present in the
-    #' \code{indicator_code} column of \code{revised_survey} (falling back to
-    #' \code{survey}).  Cells that contain multiple comma-separated codes (e.g.
-    #' \code{"10501, 10502"}) are split so every individual code is returned as
-    #' a separate element.
-    #'
-    #' @param prefer_revised Logical.  When \code{TRUE} (default) use
-    #'   \code{revised_survey}; otherwise use the master \code{survey}.
-    #' @return Integer vector of unique indicator codes.  Returns
-    #'   \code{integer(0)} when the sheet is empty or has no
-    #'   \code{indicator_code} column.
-    get_indicator_codes = function(prefer_revised = TRUE) {
-      sv <- if (
-        prefer_revised &&
-          !is.null(self$revised_survey) &&
-          is.data.frame(self$revised_survey) &&
-          nrow(self$revised_survey) > 0
-      ) {
-        self$revised_survey
-      } else {
-        self$survey
-      }
-      if (
-        is.null(sv) ||
-          !is.data.frame(sv) ||
-          nrow(sv) == 0 ||
-          !"indicator_code" %in% names(sv)
-      ) {
-        return(integer(0))
-      }
-      codes_raw <- as.character(sv[["indicator_code"]])
-      codes_raw <- codes_raw[!is.na(codes_raw) & nzchar(trimws(codes_raw))]
-      if (length(codes_raw) == 0L) {
-        return(integer(0))
-      }
-      # Split on commas (with optional surrounding whitespace) to handle cells
-      # that store multiple codes such as "10501, 10502".
-      codes_split <- unlist(strsplit(codes_raw, "[[:space:]]*,[[:space:]]*"))
-      codes_split <- trimws(codes_split)
-      codes_split <- codes_split[nzchar(codes_split)]
-      codes_int <- suppressWarnings(as.integer(codes_split))
-      codes_int <- codes_int[!is.na(codes_int)]
-      # Filter out codes ending in 00 (special "line" codes in the tool that represent
-      # summary/aggregate indicators rather than actual indicators to measure)
-      codes_int <- codes_int[codes_int %% 100 != 0]
-      unique(codes_int)
-    },
 
-    #' @description
-    #' Get the currently selected indicators.
-    #' @return Character vector of selected indicator names.
-    get_selected_indicators = function() {
-      private$.selected_indicators
-    },
 
-    #' @description
-    #' Set the selected indicators for filtering.
-    #' @param indicators Character vector of indicator names to select.
-    #' @return Invisibly returns self for method chaining.
-    set_selected_indicators = function(indicators) {
-      origin <- "Tool$set_selected_indicators"
-      private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting set_selected_indicators.")
-      result <- private$..phr_try_step(
-        {
-          if (!is.character(indicators)) {
-            stop("Indicators must be a character vector")
-          }
-          private$.selected_indicators <- indicators
-        },
-        step = "Setting selected indicators"
-      )
-      if (phrutils::phr_failed(result)) {
-        private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
-        phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
-      }
-      private$..touch(log = TRUE, touch = TRUE, name = origin, message = paste0("Selected ", length(indicators), " indicator(s)."))
-      invisible(self)
-    },
-
-    #' @description
-    #' Get the survey sheet filtered by selected indicators.
-    #' Filters questions based on a mapping between indicators and question names.
-    #' @param indicator_mapping Named list mapping indicator names to question names.
-    #' @return Data frame with filtered survey rows.
-    get_filtered_survey = function(indicator_mapping = NULL) {
-      if (
-        is.null(indicator_mapping) || length(private$.selected_indicators) == 0
-      ) {
-        return(self$survey)
-      }
-
-      # Get question names for selected indicators
-      selected_questions <- unlist(indicator_mapping[
-        private$.selected_indicators
-      ])
-      selected_questions <- unique(selected_questions)
-
-      if (length(selected_questions) == 0) {
-        return(self$survey)
-      }
-
-      # Filter survey to include selected questions and structural elements
-      survey <- self$survey
-      if (!"name" %in% names(survey)) {
-        return(survey)
-      }
-
-      # Always include begin/end group, begin/end repeat, notes, and calculate types
-      structural_types <- c(
-        "begin_group",
-        "end_group",
-        "begin_repeat",
-        "end_repeat",
-        "note",
-        "calculate",
-        "start",
-        "end",
-        "today",
-        "deviceid",
-        "username",
-        "audit"
-      )
-
-      is_structural <- if ("type" %in% names(survey)) {
-        survey$type %in% structural_types
-      } else {
-        rep(FALSE, nrow(survey))
-      }
-
-      is_selected <- survey$name %in% selected_questions
-
-      survey[is_structural | is_selected, , drop = FALSE]
-    },
-
-    #' @description
-    #' Get the choices sheet filtered to only include choice lists used by the filtered survey questions.
-    #' @param indicator_mapping Named list mapping indicator names to question names.
-    #' @return Data frame with filtered choices rows.
-    get_filtered_choices = function(indicator_mapping = NULL) {
-      filtered_survey <- self$get_filtered_survey(indicator_mapping)
-
-      if (!"type" %in% names(filtered_survey)) {
-        return(self$choices)
-      }
-
-      # Extract choice list names from select_one and select_multiple questions
-      select_types <- filtered_survey$type[grepl(
-        "^select_",
-        filtered_survey$type
-      )]
-      list_names <- gsub("^select_(one|multiple)\\s+", "", select_types)
-      list_names <- gsub("\\s+.*$", "", list_names) # Remove anything after list name
-      list_names <- unique(list_names)
-
-      if (length(list_names) == 0 || !"list_name" %in% names(self$choices)) {
-        return(self$choices)
-      }
-
-      self$choices[self$choices$list_name %in% list_names, , drop = FALSE]
-    },
 
     # XLSForm Validation
 
@@ -783,24 +352,24 @@ Tool <- R6::R6Class(
     #' and coherence between revised survey and revised choices.
     #' @return Logical TRUE if valid, FALSE if there are validation errors.
     validate = function() {
-      origin <- "Tool$validate"
+      origin <- private$..phr_txt("Tool$validate")
       private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting validate.")
-      private$.validation_errors <- list()
-      private$..issues <- private$.empty_issues()
+
+      private$..issues <- private$..empty_issues()
 
       result <- private$..phr_try_step(
         {
           # Validate survey sheet structure and content
-          private$.validate_survey_content()
+          private$..validate_survey_content()
 
           # Validate choices sheet structure and content
-          private$.validate_choices_content()
+          private$..validate_choices_content()
 
           # Validate references between master survey and master choices
-          private$.validate_references()
+          private$..validate_references()
 
           # Validate coherence between revised survey and revised choices
-          private$.validate_revised_coherence()
+          private$..validate_revised_coherence()
         },
         step = "Validating tool"
       )
@@ -809,7 +378,14 @@ Tool <- R6::R6Class(
         phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
       }
 
-      n_errors <- length(private$.validation_errors)
+      n_errors <- length(private$..issues)
+
+      if(n_errors > 0 ) {
+        self$set(field = "..validated", value = FALSE)
+      } else {
+        self$set(field = "..validated", value = TRUE)
+      }
+
       private$..touch(
         log = TRUE,
         touch = FALSE,
@@ -820,44 +396,125 @@ Tool <- R6::R6Class(
     },
 
     #' @description
-    #' Get validation errors from the last validation run.
-    #' @return List of validation error messages.
-    get_validation_errors = function() {
-      private$.validation_errors
-    },
-
-    #' @description
-    #' Check if the tool is valid (has no validation errors).
-    #' @return Logical indicating validity.
-    is_valid = function() {
-      self$validate()
-    },
-
-    #' @description
     #' Get all choices for a specific choice list (from master choices).
     #' @param list_name Name of the choice list.
     #' @return Data frame with choices for the specified list.
     get_choices_for_list = function(list_name) {
-      self$choices[self$choices$list_name == list_name, , drop = FALSE]
+
+      private$..phr_try(
+        {
+          private$..revised_choices[private$..revised_choices$list_name == list_name, , drop = FALSE]
+        },
+        on_error = "abort",
+        origin = paste0(private$..name, "$get_choices_for_list")
+      )
     },
 
     #' @description
     #' Get all unique choice list names (from master choices).
     #' @return Character vector of choice list names.
     get_choice_list_names = function() {
-      unique(self$choices$list_name)
-    }
+
+      private$..phr_try(
+        {
+          unique(private$..revised_choices$list_name)
+        },
+        on_error = "abort",
+        origin = paste0(private$..name, "$get_choice_list_names")
+      )
+    },
+
+    #' @description
+    #' Get all unique choice list names (from master choices).
+    #' @return Character vector of choice list names.
+    get_summary_survey_length = function() {
+
+      private$..phr_try(
+        {
+
+        },
+        on_error = "abort",
+        origin = paste0(private$..name, "$get_choice_list_names")
+      )
+    },
+
+
   ),
 
   private = list(
+
+    # @field name Name of the tool.
+    ..name = NULL,
+
+    # @field tool_type Type of tool.
+    ..tool_type = NULL,
+
+    # @field name Name of the tool. DUPLICATION WITH SELECTED INDICATOR CODES
+    ..selected_indicators = NULL,
+
+    # @field ..validated Validation status of the tool TRUE or FALSE.
+    ..validated = NULL,
+
+    # Data frame of the issues found by the last validate() run
+    # (columns: check, sheet, row, column, message).
+    ..issues = NULL,
+
+    # @field survey Data frame containing the survey sheet of the XLSForm .
+    ..survey = NULL,
+
+    # @field choices Data frame containing the choices sheet of the XLSForm.
+    ..choices = NULL,
+
+    # @field settings Data frame containing the settings sheet of the XLSForm.
+    ..settings = NULL,
+
+    # @field selected_indicator_codes A vector of user selected indicator codes .
+    ..selected_indicator_codes = NULL,
+
+    # @field available_indicator_codes A vector of user available indicator codes .
+    ..available_indicator_codes = NULL,
+
+    # @field selected_pillars A vector of user selected pillars .
+    ..selected_pillars = NULL,
+
+    # @field available_pillars A vector of available pillars to the user.
+    ..available_pillars = NULL,
+
+    # @field selected_subpillars A vector of user selected sub pillars .
+    ..selected_subpillars = NULL,
+
+    # @field available_subpillars A vector of available sub pillars to the user.
+    ..available_subpillars = NULL,
+
+    # @field selected_sectors A vector of user selected sectors .
+    ..selected_sectors = NULL,
+
+    # @field available_sectors A vector of available sectors to the user .
+    ..available_sectors = NULL,
+
+    # @field revised_survey Working copy of the survey sheet, updated by filter
+    #   or modification methods.  Initialised as a copy of \code{survey} on
+    #   construction.
+    ..revised_survey = NULL,
+
+    # @field revised_choices Working copy of the choices sheet, updated by
+    #   filter or modification methods.  Initialised as a copy of \code{choices}
+    #   on construction.
+    ..revised_choices = NULL,
+
+    # @field revised_settings Working copy of the settings sheet, updated by
+    #  modification methods.  Initialised as a copy of \code{settings} on
+    #   construction.
+    ..revised_settings = NULL,
+
     ..additional_get_fields = function() {
       c(
-        "survey", "choices", "settings",
-        "selected_indicator_codes", "available_indicator_codes",
-        "selected_pillars", "available_pillars",
-        "selected_subpillars", "available_subpillars",
-        "selected_sectors", "available_sectors",
-        "revised_survey", "revised_choices", "revised_settings",
+        "..validated","..survey", "..choices", "..settings",
+        "..selected_indicator_codes", "..available_indicator_codes",
+        "..selected_pillars", "..available_pillars",
+        "..selected_subpillars", "..available_subpillars",
+        "..selected_sectors", "..available_sectors",
+        "..revised_survey", "..revised_choices", "..revised_settings",
         "..issues"
       )
     },
@@ -866,16 +523,7 @@ Tool <- R6::R6Class(
       private$..additional_get_fields()
     },
 
-    .name = NULL,
-    .tool_type = NULL,
-    .selected_indicators = NULL,
-    .validation_errors = NULL,
-
-    # Data frame of the issues found by the last validate() run
-    # (columns: check, sheet, row, column, message).
-    ..issues = NULL,
-
-    .empty_issues = function() {
+    ..empty_issues = function() {
       data.frame(
         check = character(0),
         sheet = character(0),
@@ -888,11 +536,10 @@ Tool <- R6::R6Class(
 
     # Store issues found by a .validate_*() method, both in the legacy
     # `.validation_errors` list and in the `..issues` data frame.
-    .record_issues = function(issues, check, sheet) {
+    ..record_issues = function(issues, check, sheet) {
       if (length(issues) == 0L) {
         return(invisible(NULL))
       }
-      private$.validation_errors <- c(private$.validation_errors, issues)
       pick <- function(x, default) {
         if (is.null(x) || length(x) == 0L) default else x[[1L]]
       }
@@ -908,19 +555,19 @@ Tool <- R6::R6Class(
       }))
       current <- private$..issues
       if (is.null(current)) {
-        current <- private$.empty_issues()
+        current <- private$..empty_issues()
       }
-      private$..issues <- rbind(current, new)
+      self$set(field = "..issues", value = rbind(current, new))
       invisible(NULL)
     },
 
     # Load a default XLSForm from an xlsx file.
     # Reads the survey, choices, and settings sheets (if present) and stores
     # them as the master copies.  Called by subclass constructors.
-    .load_default_tool = function(path) {
-      origin <- "Tool$.load_default_tool"
+    ..load_default_tool = function(path) {
+      origin <- "Tool$..load_default_tool"
       if (!file.exists(path)) {
-        msg <- paste("Default tool file not found:", path)
+        msg <- paste(private$..phr_txt("Default tool file not found:"), path)
         private$..touch(log = TRUE, touch = FALSE, name = origin, display = FALSE, message = msg)
         warning(msg)
         return(invisible(NULL))
@@ -930,7 +577,7 @@ Tool <- R6::R6Class(
       available_sheets <- tryCatch(
         readxl::excel_sheets(path),
         error = function(e) {
-          msg <- paste("Could not read sheets from", path, ":", conditionMessage(e))
+          msg <- paste(private$..phr_txt("Could not read sheets from"), path, ":", conditionMessage(e))
           private$..touch(log = TRUE, touch = FALSE, name = paste0(origin, "[read_sheets]"), display = FALSE, message = msg)
           warning(msg)
           return(character(0))
@@ -941,16 +588,18 @@ Tool <- R6::R6Class(
         sv <- tryCatch(
           as.data.frame(readxl::read_excel(path, sheet = "survey")),
           error = function(e) {
-            msg <- paste("Could not read survey sheet:", conditionMessage(e))
+            msg <- paste(private$..phr_txt("Could not read survey sheet:"), conditionMessage(e))
             private$..touch(log = TRUE, touch = FALSE, name = paste0(origin, "[survey]"), display = FALSE, message = msg)
             warning(msg)
             NULL
           }
         )
         if (!is.null(sv)) {
-          self$survey <- sv
-          self$revised_survey <- sv
+
+          self$set(field = "..survey", field = sv)
+          self$set(field = "..revised_survey", field = sv)
           sheets_loaded <- c(sheets_loaded, "survey")
+
         }
       }
 
@@ -958,16 +607,18 @@ Tool <- R6::R6Class(
         ch <- tryCatch(
           as.data.frame(readxl::read_excel(path, sheet = "choices")),
           error = function(e) {
-            msg <- paste("Could not read choices sheet:", conditionMessage(e))
+            msg <- paste(private$..phr_txt("Could not read choices sheet:"), conditionMessage(e))
             private$..touch(log = TRUE, touch = FALSE, name = paste0(origin, "[choices]"), display = FALSE, message = msg)
             warning(msg)
             NULL
           }
         )
         if (!is.null(ch)) {
-          self$choices <- ch
-          self$revised_choices <- ch
+
+          self$set(field = "..choices", value = ch)
+          self$set(field = "..revised_choices", value = ch)
           sheets_loaded <- c(sheets_loaded, "choices")
+
         }
       }
 
@@ -975,15 +626,15 @@ Tool <- R6::R6Class(
         st <- tryCatch(
           as.data.frame(readxl::read_excel(path, sheet = "settings")),
           error = function(e) {
-            msg <- paste("Could not read settings sheet:", conditionMessage(e))
+            msg <- paste(private$..phr_txt("Could not read settings sheet:"), conditionMessage(e))
             private$..touch(log = TRUE, touch = FALSE, name = paste0(origin, "[settings]"), display = FALSE, message = msg)
             warning(msg)
             NULL
           }
         )
         if (!is.null(st)) {
-          self$settings <- st
-          self$revised_settings <- st
+          self$set(field = "..settings", value = st)
+          self$set(field = "..revised_settings", value = st)
           sheets_loaded <- c(sheets_loaded, "settings")
         }
       }
@@ -993,7 +644,7 @@ Tool <- R6::R6Class(
         touch = length(sheets_loaded) > 0L,
         name = origin,
         message = paste0(
-          "Loaded ", length(sheets_loaded), " sheet(s) from default tool",
+          private$..phr_txt("Loaded "), length(sheets_loaded), private$..phr_txt(" sheet(s) from default tool"),
           if (length(sheets_loaded) > 0L) paste0(" (", paste(sheets_loaded, collapse = ", "), ")") else "",
           "."
         )
@@ -1002,7 +653,7 @@ Tool <- R6::R6Class(
     },
 
     # Validate survey data frame structure (called on construction / assignment)
-    .validate_survey_structure = function(survey) {
+    ..validate_survey_structure = function(survey) {
       result <- xlsform_check_required_sheet_cols(
         survey,
         required_cols = c("type", "name")
@@ -1017,7 +668,7 @@ Tool <- R6::R6Class(
     },
 
     # Validate choices data frame structure (called on construction / assignment)
-    .validate_choices_structure = function(choices) {
+    ..validate_choices_structure = function(choices) {
       result <- xlsform_check_required_sheet_cols(
         choices,
         required_cols = c("list_name", "name")
@@ -1032,8 +683,11 @@ Tool <- R6::R6Class(
     },
 
     # Validate survey content (types, duplicates, group balance) against master survey
-    .validate_survey_content = function() {
-      sv <- self$survey
+    ..validate_survey_content = function() {
+
+      private$..phr_try({
+
+      sv <- private$..survey
       if (is.null(sv) || nrow(sv) == 0) {
         return(invisible(NULL))
       }
@@ -1041,14 +695,14 @@ Tool <- R6::R6Class(
       # Check required columns
       struct_result <- xlsform_check_required_sheet_cols(sv, sheet = "survey")
       if (!struct_result$valid) {
-        private$.record_issues(struct_result$issues, check = "required_columns", sheet = "survey")
+        private$..record_issues(struct_result$issues, check = "required_columns", sheet = "survey")
       }
 
       # Check group/repeat balance
       if ("type" %in% names(sv)) {
         grp_result <- xlsform_check_group_repeats(sv)
         if (!grp_result$valid) {
-          private$.record_issues(grp_result$issues, check = "group_repeat_balance", sheet = "survey")
+          private$..record_issues(grp_result$issues, check = "group_repeat_balance", sheet = "survey")
         }
       }
 
@@ -1056,7 +710,7 @@ Tool <- R6::R6Class(
       if ("name" %in% names(sv)) {
         dup_result <- xlsform_check_duplicate_names(sv)
         if (!dup_result$valid) {
-          private$.record_issues(dup_result$issues, check = "duplicate_names", sheet = "survey")
+          private$..record_issues(dup_result$issues, check = "duplicate_names", sheet = "survey")
         }
       }
 
@@ -1092,16 +746,25 @@ Tool <- R6::R6Class(
               iss$row <- as.integer(i)
               iss
             })
-            private$.record_issues(issues, check = "question_type", sheet = "survey")
+            private$..record_issues(issues, check = "question_type", sheet = "survey")
           }
         }
       }
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..validate_survey_content")
+      )
+
       invisible(NULL)
     },
 
     # Validate choices content (duplicate names within each list) against master choices
-    .validate_choices_content = function() {
-      ch <- self$choices
+    ..validate_choices_content = function() {
+
+      private$..phr_try({
+
+      ch <- private$..revised_choices
+
       if (is.null(ch) || nrow(ch) == 0) {
         return(invisible(NULL))
       }
@@ -1109,7 +772,7 @@ Tool <- R6::R6Class(
       # Check required columns
       struct_result <- xlsform_check_required_sheet_cols(ch, sheet = "choices")
       if (!struct_result$valid) {
-        private$.record_issues(struct_result$issues, check = "required_columns", sheet = "choices")
+        private$..record_issues(struct_result$issues, check = "required_columns", sheet = "choices")
         return(invisible(NULL))
       }
 
@@ -1127,7 +790,7 @@ Tool <- R6::R6Class(
             msg <- private$..phr_txt(
               "Duplicate choice names in list '{list_nm}': {paste(unique(dup_names), collapse = ', ')}"
             )
-            private$.record_issues(
+            private$..record_issues(
               list(list(
                 row = NA_integer_,
                 column = "name",
@@ -1139,13 +802,22 @@ Tool <- R6::R6Class(
           }
         }
       }
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..validate_survey_content")
+      )
+
       invisible(NULL)
     },
 
-    # Validate that select questions in master survey reference valid master choice lists
-    .validate_references = function() {
-      sv <- self$survey
-      ch <- self$choices
+    # Validate that select questions in revised survey reference valid revised choice lists
+    ..validate_references = function() {
+
+      private$..phr_try({
+
+      sv <- private$..revised_survey
+      ch <- private$..revised_choices
       if (is.null(sv) || is.null(ch)) {
         return(invisible(NULL))
       }
@@ -1158,26 +830,35 @@ Tool <- R6::R6Class(
 
       result <- xlsform_check_choice_references(sv, ch)
       if (!result$valid) {
-        private$.record_issues(result$issues, check = "choice_references", sheet = "survey")
+        private$..record_issues(result$issues, check = "choice_references", sheet = "survey")
       }
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..validate_references")
+      )
+
       invisible(NULL)
     },
 
     # Validate coherence between revised survey and revised choices
-    .validate_revised_coherence = function() {
+    ..validate_revised_coherence = function() {
+
+      private$..phr_try({
+
       sv <- if (
-        !is.null(self$revised_survey) && nrow(self$revised_survey) > 0
+        !is.null(private$..revised_survey) && nrow(private$..revised_survey) > 0
       ) {
-        self$revised_survey
+        private$..revised_survey
       } else {
-        self$survey
+        private$..survey
       }
       ch <- if (
-        !is.null(self$revised_choices) && nrow(self$revised_choices) > 0
+        !is.null(private$..revised_choices) && nrow(private$..revised_choices) > 0
       ) {
-        self$revised_choices
+        private$..revised_choices
       } else {
-        self$choices
+        private$..choices
       }
       if (is.null(sv) || is.null(ch)) {
         return(invisible(NULL))
@@ -1196,16 +877,25 @@ Tool <- R6::R6Class(
           iss$message <- paste0("[revised] ", iss$message)
           iss
         })
-        private$.record_issues(issues, check = "revised_choice_references", sheet = "revised_survey")
+        private$..record_issues(issues, check = "revised_choice_references", sheet = "revised_survey")
       }
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..validate_revised_coherence")
+      )
+
       invisible(NULL)
     },
 
     # Private helper: filter the master choices data frame using the supplied
     # indicator_codes vector.  Uses grepl to handle comma-separated multi-indicator
     # cells in the choices indicator_code column.
-    .filter_choices_from_survey = function(indicator_codes) {
-      ch <- self$choices
+    ..filter_choices_from_survey = function(indicator_codes) {
+
+      private$..phr_try({
+
+      ch <- private$..choices
       if (is.null(ch) || !"indicator_code" %in% names(ch)) {
         return(if (is.null(ch)) NULL else ch[0L, , drop = FALSE])
       }
@@ -1221,53 +911,104 @@ Tool <- R6::R6Class(
       pattern <- paste(indicator_codes, collapse = "|")
       ch_codes <- as.character(ch[["indicator_code"]])
       keep <- !is.na(ch_codes) & grepl(pattern, ch_codes)
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..filter_choices_from_survey")
+      )
+
       ch[keep, , drop = FALSE]
+
     },
 
     # Private helper: check whether a question exists in revised_survey
-    .has_question = function(name) {
-      !is.null(self$revised_survey) &&
-        "name" %in% names(self$revised_survey) &&
-        name %in% self$revised_survey$name
+    ..has_question = function(name) {
+
+      private$..phr_try({
+
+      !is.null(private$..revised_survey) &&
+        "name" %in% names(private$..revised_survey) &&
+        name %in% private$..revised_survey$name
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..has_question")
+      )
+
     },
 
     # Private helper: return a specific question row from revised_survey (or NULL)
-    .get_question = function(name) {
-      if (!private$.has_question(name)) {
+    ..get_question = function(name) {
+
+      private$..phr_try({
+
+      if (!private$..has_question(name)) {
         return(NULL)
       }
-      self$revised_survey[self$revised_survey$name == name, , drop = FALSE]
+      private$..revised_survey[private$..revised_survey$name == name, , drop = FALSE]
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..get_question")
+      )
+
     },
 
     # Private helper: remove a question from revised_survey by name
-    .remove_question = function(name) {
-      if (!private$.has_question(name)) {
-        warning(paste("Question", name, "not found in revised_survey"))
+    ..remove_question = function(name) {
+
+      private$..phr_try({
+
+      if (!private$..has_question(name)) {
+        phrutils::phr_warning(paste(private$..phr_txt("Question"), name, private$..phr_txt("not found in revised_survey")))
         return(invisible(self))
       }
-      self$revised_survey <- self$revised_survey[
-        self$revised_survey$name != name,
+
+      self$set(field = "..revised_survey", value = private$..revised_survey[
+        private$..revised_survey$name != name,
         ,
         drop = FALSE
-      ]
-      self$touch()
+      ])
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..remove_question")
+      )
+
+      private$..touch(log = TRUE, touch = TRUE, name = origin, message = private$..phr_txt("Removing question {name} from tool {private$..name}."))
       invisible(self)
     },
 
     # Private helper: update column values of a question in revised_survey
-    .update_question = function(name, ...) {
-      if (!private$.has_question(name)) {
-        stop(paste("Question", name, "not found in revised_survey"))
+    ..update_question = function(name, ...) {
+
+      private$..phr_try({
+
+      if (!private$..has_question(name)) {
+        stop(paste(private$..phr_txt("Question"), name, private$..phr_txt("not found in revised_survey")))
       }
       updates <- list(...)
-      row_idx <- which(self$revised_survey$name == name)
+      rs <- self$get("..revised_survey")
+      row_idx <- which(rs$name == name)
       for (col_name in names(updates)) {
-        if (!col_name %in% names(self$revised_survey)) {
-          self$revised_survey[[col_name]] <- NA
+        if (!col_name %in% names(rs)) {
+
+          rs[[col_name]] <- NA
+
         }
-        self$revised_survey[row_idx, col_name] <- updates[[col_name]]
+
+        rs[row_idx, col_name] <- updates[[col_name]]
+
       }
-      self$touch()
+
+      self$set(field = "..revised_survey", value = rs)
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..remove_question")
+      )
+
+      private$..touch(log = TRUE, touch = TRUE, name = origin, message = private$..phr_txt("Updating question {name} in tool {private$..name}."))
       invisible(self)
     },
 
@@ -1275,11 +1016,14 @@ Tool <- R6::R6Class(
     # Use `after` (question name or row index) to insert after that position, or
     # `before` (question name or row index) to insert before it.
     # If neither is supplied the row is appended at the end.
-    .add_question = function(new_row, after = NULL, before = NULL) {
-      sv <- self$revised_survey
+    ..add_question = function(new_row, after = NULL, before = NULL) {
+
+      private$..phr_try({
+
+      sv <- private$..revised_survey
       if (is.null(sv) || nrow(sv) == 0) {
-        self$revised_survey <- new_row
-        self$touch()
+        self$set(field = "..revised_survey", value = new_row)
+        private$..touch(log = TRUE, touch = TRUE, name = origin, message = private$..phr_txt("Adding question tool {private$..name}."))
         return(invisible(self))
       }
 
@@ -1314,28 +1058,37 @@ Tool <- R6::R6Class(
 
       n <- nrow(sv)
       if (!is.null(insert_after) && insert_after >= 1L && insert_after < n) {
-        self$revised_survey <- rbind(
+        private$..revised_survey <- rbind(
           sv[seq_len(insert_after), , drop = FALSE],
           new_row,
           sv[seq(insert_after + 1L, n), , drop = FALSE]
         )
       } else if (!is.null(insert_after) && insert_after <= 0L) {
-        self$revised_survey <- rbind(new_row, sv)
+        private$..revised_survey <- rbind(new_row, sv)
       } else {
-        self$revised_survey <- rbind(sv, new_row)
+        private$..revised_survey <- rbind(sv, new_row)
       }
-      self$touch()
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..add_question")
+      )
+
+      private$..touch(log = TRUE, touch = TRUE, name = origin, message = private$..phr_txt("Added question in tool {private$..name}."))
       invisible(self)
     },
 
     # Private helper: add a single choice row to revised_choices
-    .add_choice = function(list_name, name, label, ...) {
+    ..add_choice = function(list_name, name, label, ...) {
+
+      private$..phr_try({
+
       ch <- if (
-        !is.null(self$revised_choices) && nrow(self$revised_choices) > 0
+        !is.null(private$..revised_choices) && nrow(private$..revised_choices) > 0
       ) {
-        self$revised_choices
+        private$..revised_choices
       } else {
-        self$choices
+        private$..choices
       }
       if (is.null(ch)) {
         ch <- data.frame(
@@ -1358,20 +1111,29 @@ Tool <- R6::R6Class(
       for (col in names(ch)) {
         if (!col %in% names(new_row)) new_row[[col]] <- NA
       }
-      self$revised_choices <- rbind(ch, new_row[, names(ch), drop = FALSE])
-      self$touch()
+      private$..revised_choices <- rbind(ch, new_row[, names(ch), drop = FALSE])
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..add_choice")
+      )
+
+      private$..touch(log = TRUE, touch = TRUE, name = origin, message = private$..phr_txt("Added choice to {list_name} in question {name} in tool {private$..name}."))
       invisible(self)
     },
 
     # Private helper: remove choice(s) from revised_choices by list name and optionally
     # by choice name. When name is NULL the entire list is removed.
-    .remove_choice = function(list_name, name = NULL) {
+    ..remove_choice = function(list_name, name = NULL) {
+
+      private$..phr_try({
+
       ch <- if (
-        !is.null(self$revised_choices) && nrow(self$revised_choices) > 0
+        !is.null(private$..revised_choices) && nrow(private$..revised_choices) > 0
       ) {
-        self$revised_choices
+        private$..revised_choices
       } else {
-        self$choices
+        private$..choices
       }
       if (is.null(ch)) {
         return(invisible(self))
@@ -1381,26 +1143,33 @@ Tool <- R6::R6Class(
       } else {
         ch <- ch[!(ch$list_name == list_name & ch$name == name), , drop = FALSE]
       }
-      self$revised_choices <- ch
-      self$touch()
+      private$..revised_choices <- ch
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..remove_choice")
+      )
+      private$..touch(log = TRUE, touch = TRUE, name = origin, message = private$..phr_txt("Removed choice to {list_name} in question {name} in tool {private$..name}."))
       invisible(self)
     },
 
     # Private helper: update column values of a choice in revised_choices
-    .update_choice = function(list_name, name, ...) {
+    ..update_choice = function(list_name, name, ...) {
+
+      private$..phr_try({
+
       ch <- if (
-        !is.null(self$revised_choices) && nrow(self$revised_choices) > 0
+        !is.null(private$..revised_choices) && nrow(private$..revised_choices) > 0
       ) {
-        self$revised_choices
+        private$..revised_choices
       } else {
-        self$choices
+        private$..choices
       }
       if (is.null(ch)) {
-        stop(paste("Choice", name, "in list", list_name, "not found"))
+        phrutils::phr_error(message = paste(private$..phr_txt("Choice"), name, private$..phr_txt("in list"), list_name, private$..phr_txt("not found")))
       }
       row_idx <- which(ch$list_name == list_name & ch$name == name)
       if (length(row_idx) == 0) {
-        stop(paste("Choice", name, "in list", list_name, "not found"))
+        phrutils::phr_error(message = paste(private$..phr_txt("Choice"), name, private$..phr_txt("in list"), list_name, private$..phr_txt("not found")))
       }
       updates <- list(...)
       for (col_name in names(updates)) {
@@ -1409,8 +1178,15 @@ Tool <- R6::R6Class(
         }
         ch[row_idx, col_name] <- updates[[col_name]]
       }
-      self$revised_choices <- ch
-      self$touch()
+
+      self$set(field = "..revised_choices", value = ch)
+
+      },
+      on_error = "abort",
+      origin = paste0(private$..name, "$..update_choice")
+      )
+
+      private$..touch(log = TRUE, touch = TRUE, name = origin, message = private$..phr_txt("Update choice to {list_name} in question {name} in tool {private$..name}."))
       invisible(self)
     }
   )

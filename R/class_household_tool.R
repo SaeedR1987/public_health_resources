@@ -45,12 +45,14 @@ public = list(
                         settings = NULL) {
     origin <- "HouseholdTool$initialize"
     super$initialize(
-      name = name %||% "Household Survey Tool",
+      name = name %||% private$..phr_txt("Household Survey Tool"),
       survey = survey,
       choices = choices,
       settings = settings
     )
-    private$.tool_type <- "household"
+    private$..tool_type <- "household"
+
+    private$..phr_try({
 
     # Load the bundled default household tool template if no overrides given
     if (is.null(survey) && is.null(choices)) {
@@ -61,10 +63,10 @@ public = list(
             package = "phr"
           )
           if (nchar(default_path) > 0) {
-            private$.load_default_tool(default_path)
+            private$..load_default_tool(default_path)
           }
         },
-        step = "Loading default household tool"
+        step = private$..phr_txt("Loading default household tool")
       )
       if (phrutils::phr_failed(result)) {
         private$..touch(log = TRUE, touch = FALSE, name = origin, display = TRUE, message = result$error, level = "error")
@@ -72,13 +74,18 @@ public = list(
       }
     }
 
+    },
+    on_error = "abort",
+    origin = paste0(private$..name, "$..validate_survey_content")
+    )
+
     private$..touch(
       log = TRUE,
       touch = FALSE,
       name = origin,
       message = paste0(
-        "Completed initialization of HouseholdTool (", nrow(self$survey), " survey row(s), ",
-        nrow(self$choices), " choice row(s))."
+        private$..phr_txt("Completed initialization of HouseholdTool ("), nrow(private$..survey), private$..phr_txt(" survey row(s), "),
+        nrow(private$..choices), private$..phr_txt(" choice row(s)).")
       )
     )
     invisible(self)
