@@ -94,7 +94,7 @@ Individual function documentation is available inside R:
 Data (base)
 ├── HouseholdData
 ├── IndividualData
-│   ├── WomenIndividualData
+│   ├── WomanIndividualData
 │   ├── HealthIndividualData
 │   ├── DeathIndividualData
 │   └── NutritionIndividualData

@@ -22,7 +22,7 @@ Documentation for the R6 classes that form the foundation of the phr package.
 - **[data_classes_overview.md](Data_Structures/Data_Classes/data_classes_overview.md)** - Overview of the Data class hierarchy
   - Base `Data` class
   - `HouseholdData`, `IndividualData` and subclasses
-  - `WomenIndividualData`, `HealthIndividualData`, `DeathIndividualData`, `NutritionIndividualData`
+  - `WomanIndividualData`, `HealthIndividualData`, `DeathIndividualData`, `NutritionIndividualData`
   - `WaterContainerData`, `MUACDataset`
   - Relationship to Log, Quality, and Analytics objects
 
