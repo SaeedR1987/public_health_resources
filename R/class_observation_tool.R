@@ -84,8 +84,8 @@ public = list(
       touch = FALSE,
       name = origin,
       message = paste0(
-        "Completed initialization of ObservationTool (", nrow(self$survey), " survey row(s), ",
-        nrow(self$choices), " choice row(s))."
+        "Completed initialization of ObservationTool (", nrow(private$..survey), " survey row(s), ",
+        nrow(private$..choices), " choice row(s))."
       )
     )
     invisible(self)

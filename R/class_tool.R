@@ -144,8 +144,8 @@ Tool <- R6::R6Class(
         touch = TRUE,
         name = origin,
         message = paste0(
-          private$..phr_txt("Completed initialization of Tool ("), nrow(self$survey), private$..phr_txt(" survey row(s), "),
-          nrow(self$choices), private$..phr_txt(" choice row(s)).")
+          private$..phr_txt("Completed initialization of Tool ("), nrow(private$..survey), private$..phr_txt(" survey row(s), "),
+          nrow(private$..choices), private$..phr_txt(" choice row(s)).")
         )
       )
       invisible(self)
@@ -617,8 +617,8 @@ Tool <- R6::R6Class(
         )
         if (!is.null(sv)) {
 
-          self$set(field = "..survey", field = sv)
-          self$set(field = "..revised_survey", field = sv)
+          self$set(field = "..survey", value = sv)
+          self$set(field = "..revised_survey", value = sv)
           sheets_loaded <- c(sheets_loaded, "survey")
 
         }
