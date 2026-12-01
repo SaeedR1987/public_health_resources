@@ -5888,7 +5888,8 @@ Data <- R6::R6Class(
     # @description
     # For each row of the indicator schema, splits the comma separated
     # `variables` entry and checks every canonical variable against the
-    # variable map and value map. The table is stored in `..indicator_status_<stage>`.
+    # variable map and value map, restricted to columns present in the data of
+    # the given `stage`. The table is stored in `..indicator_status_<stage>`.
     #
     # @return Data frame with columns `indicator_name`, `variables_mapped`,
     #   `variables_not_mapped` (comma separated), `in_value_map` ("TRUE"/"FALSE",
@@ -5912,8 +5913,20 @@ Data <- R6::R6Class(
         nrow(sch) > 0 &&
         all(c("indicator_name", "variables") %in% names(sch))
       ) {
-        vm_names <- names(private$..variable_map %||% list())
+        vmap <- private$..variable_map %||% list()
+        vm_names <- names(vmap)
         vl_names <- names(private$..value_map %||% list())
+
+        # A variable only counts as mapped at this stage if its mapped column
+        # exists in that stage's data (none when the stage is unavailable).
+        stage_df <- tryCatch(self$get_data(stage), error = function(e) NULL)
+        stage_cols <- if (is.data.frame(stage_df)) names(stage_df) else character(0)
+        vm_names <- vm_names[vapply(vm_names, function(v) {
+          col <- as.character(unlist(vmap[[v]]))
+          length(col) > 0 && all(col %in% stage_cols)
+        }, logical(1))]
+        vl_names <- intersect(vl_names, vm_names)
+
         split_vars <- function(x) {
           v <- trimws(strsplit(as.character(x), ",", fixed = TRUE)[[1]])
           unique(v[!is.na(v) & v != ""])
