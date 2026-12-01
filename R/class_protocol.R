@@ -665,12 +665,11 @@ Protocol <- R6::R6Class(
         for (tool in self$tools) {
           sv <- tryCatch(
             {
-              if (
-                !is.null(tool$revised_survey) && nrow(tool$revised_survey) > 0
-              ) {
-                tool$revised_survey
+              rv <- tool$get(field = "..revised_survey")
+              if (!is.null(rv) && nrow(rv) > 0) {
+                rv
               } else {
-                tool$survey
+                tool$get(field = "..survey")
               }
             },
             error = function(e) NULL
@@ -1160,8 +1159,8 @@ Protocol <- R6::R6Class(
           error = function(e) NULL
         )
         if (!is.null(sv)) {
-          tool$survey <- sv
-          tool$revised_survey <- sv
+          tool$set(field = "..survey", value = sv)
+          tool$set(field = "..revised_survey", value = sv)
         }
       }
       if ("choices" %in% available_sheets) {
@@ -1170,8 +1169,8 @@ Protocol <- R6::R6Class(
           error = function(e) NULL
         )
         if (!is.null(ch)) {
-          tool$choices <- ch
-          tool$revised_choices <- ch
+          tool$set(field = "..choices", value = ch)
+          tool$set(field = "..revised_choices", value = ch)
         }
       }
       if ("settings" %in% available_sheets) {
@@ -1180,8 +1179,8 @@ Protocol <- R6::R6Class(
           error = function(e) NULL
         )
         if (!is.null(st)) {
-          tool$settings <- st
-          tool$revised_settings <- st
+          tool$set(field = "..settings", value = st)
+          tool$set(field = "..revised_settings", value = st)
         }
       }
       invisible(NULL)

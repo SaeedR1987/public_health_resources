@@ -81,8 +81,8 @@ public = list(
       touch = FALSE,
       name = origin,
       message = paste0(
-        "Completed initialization of KeyInformantTool (", nrow(self$survey), " survey row(s), ",
-        nrow(self$choices), " choice row(s))."
+        "Completed initialization of KeyInformantTool (", nrow(private$..survey), " survey row(s), ",
+        nrow(private$..choices), " choice row(s))."
       )
     )
     invisible(self)
