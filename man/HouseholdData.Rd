@@ -29,7 +29,7 @@ to add linked datasets.
 * `roster`: IndividualData - household roster data
 * `deaths`: DeathIndividualData - death records
 * `water_containers`: WaterContainerData - water container assessments
-* `women`: WomenIndividualData - women's questionnaire data
+* `women`: WomanIndividualData - women's questionnaire data
 * `nutrition`: NutritionIndividualData - nutrition assessments
 * `health`: HealthIndividualData - health assessments
 
@@ -60,7 +60,7 @@ When `standardize()` is called, the `pre_standardize()` hook will:
 * NutritionIndividualData: Aggregates children under 2 years, children 2 to <5 years,
   and total children <5 years based on age in months
 * HealthIndividualData: Counts total number of people recorded (rows)
-* WomenIndividualData: Counts women aged 15-49 years based on age
+* WomanIndividualData: Counts women aged 15-49 years based on age
 
 Utility methods such as `summarize_weights()` provide quick field diagnostics.
 

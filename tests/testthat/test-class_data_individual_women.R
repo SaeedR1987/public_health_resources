@@ -3,12 +3,12 @@ library(tibble)
 
 
 # ==============================================================================
-# WomenIndividualData Tests
+# WomanIndividualData Tests
 # ==============================================================================
 
 # Initialization Tests ####
 
-test_that("WomenIndividualData initializes with minimal valid data", {
+test_that("WomanIndividualData initializes with minimal valid data", {
 
   df <- tibble::tibble(
     person_id = "1",
@@ -16,16 +16,16 @@ test_that("WomenIndividualData initializes with minimal valid data", {
   )
 
   women <- suppressWarnings(suppressMessages(
-    WomenIndividualData$new(data = df)
+    WomanIndividualData$new(data = df)
   ))
 
-  expect_s3_class(women, "WomenIndividualData")
+  expect_s3_class(women, "WomanIndividualData")
   expect_s3_class(women, "IndividualData")
   expect_s3_class(women, "Data")
-  expect_equal(women$dataset_name, "WomenIndividualData")
+  expect_equal(women$dataset_name, "WomanIndividualData")
 })
 
-test_that("WomenIndividualData initializes with custom dataset name", {
+test_that("WomanIndividualData initializes with custom dataset name", {
 
   df <- tibble::tibble(
     person_id = "1",
@@ -33,7 +33,7 @@ test_that("WomenIndividualData initializes with custom dataset name", {
   )
 
   women <- suppressWarnings(suppressMessages(
-    WomenIndividualData$new(
+    WomanIndividualData$new(
       data = df,
       dataset_name = "CustomWomenData"
     )
@@ -42,7 +42,7 @@ test_that("WomenIndividualData initializes with custom dataset name", {
   expect_equal(women$dataset_name, "CustomWomenData")
 })
 
-test_that("WomenIndividualData loads default schemas on initialization", {
+test_that("WomanIndividualData loads default schemas on initialization", {
 
   df <- tibble::tibble(
     person_id = "1",
@@ -50,7 +50,7 @@ test_that("WomenIndividualData loads default schemas on initialization", {
   )
 
   women <- suppressWarnings(suppressMessages(
-    WomenIndividualData$new(data = df)
+    WomanIndividualData$new(data = df)
   ))
 
   # Should have variable schema
@@ -67,7 +67,7 @@ test_that("WomenIndividualData loads default schemas on initialization", {
 
 # Integration Tests ####
 
-test_that("WomenIndividualData completes validation", {
+test_that("WomanIndividualData completes validation", {
 
   df <- tibble::tibble(
     person_id = paste0("woman_", 1:10),
@@ -77,7 +77,7 @@ test_that("WomenIndividualData completes validation", {
   )
 
   women <- suppressWarnings(suppressMessages(
-    WomenIndividualData$new(data = df)
+    WomanIndividualData$new(data = df)
   ))
 
   # Validation
@@ -85,7 +85,7 @@ test_that("WomenIndividualData completes validation", {
   expect_true(women$validated)
 })
 
-test_that("WomenIndividualData can link to HouseholdData", {
+test_that("WomanIndividualData can link to HouseholdData", {
 
   hh_df <- generate_household_dataset(n = 10)
   women_df <- tibble::tibble(
@@ -99,7 +99,7 @@ test_that("WomenIndividualData can link to HouseholdData", {
     HouseholdData$new(data = hh_df)
   ))
   women <- suppressWarnings(suppressMessages(
-    WomenIndividualData$new(data = women_df)
+    WomanIndividualData$new(data = women_df)
   ))
 
   # Link women data to households
@@ -110,7 +110,7 @@ test_that("WomenIndividualData can link to HouseholdData", {
   expect_true("household" %in% names(women$linked_objects))
 })
 
-test_that("WomenIndividualData handles women of reproductive age", {
+test_that("WomanIndividualData handles women of reproductive age", {
 
   # Create data for women of reproductive age (15-49 years)
   n <- 50
@@ -124,7 +124,7 @@ test_that("WomenIndividualData handles women of reproductive age", {
   )
 
   women <- suppressWarnings(suppressMessages(
-    WomenIndividualData$new(data = df)
+    WomanIndividualData$new(data = df)
   ))
 
   expect_no_error({

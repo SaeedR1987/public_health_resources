@@ -119,7 +119,7 @@ This architecture ensures:
 Data (Base)
 ├── HouseholdData
 ├── IndividualData
-│   ├── WomenIndividualData
+│   ├── WomanIndividualData
 │   ├── HealthIndividualData
 │   ├── DeathIndividualData
 │   └── NutritionIndividualData
@@ -159,7 +159,7 @@ Base class for individual-level survey data.
 
 ---
 
-### WomenIndividualData
+### WomanIndividualData
 
 Specialized class for women's health and reproductive health data.
 

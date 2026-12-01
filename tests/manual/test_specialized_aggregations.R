@@ -1,6 +1,6 @@
 # Manual test for specialized aggregation methods in HouseholdData
 # This test demonstrates the new specialized aggregation methods for
-# NutritionIndividualData, HealthIndividualData, and WomenIndividualData
+# NutritionIndividualData, HealthIndividualData, and WomanIndividualData
 
 library(phr)
 library(dplyr)
@@ -70,8 +70,8 @@ health_data <- HealthIndividualData$new(
   dataset_name = "TestHealth"
 )
 
-cat("5. Creating WomenIndividualData object...\n")
-women_data <- WomenIndividualData$new(
+cat("5. Creating WomanIndividualData object...\n")
+women_data <- WomanIndividualData$new(
   data = women_df,
   dataset_name = "TestWomen"
 )
@@ -86,7 +86,7 @@ hh_data$add_linked_dataset("women", women_data)
 cat("   - Linked 'roster': IndividualData with", nrow(roster_df), "individuals\n")
 cat("   - Linked 'nutrition': NutritionIndividualData with", nrow(nutrition_df), "children\n")
 cat("   - Linked 'health': HealthIndividualData with", nrow(health_df), "individuals\n")
-cat("   - Linked 'women': WomenIndividualData with", nrow(women_df), "women\n")
+cat("   - Linked 'women': WomanIndividualData with", nrow(women_df), "women\n")
 
 # Standardize household data (this should trigger pre_standardize)
 cat("\n7. Standardizing HouseholdData (this will trigger specialized aggregation methods)...\n")
@@ -148,7 +148,7 @@ if ("linked_health_num_people_recorded" %in% names(std_data)) {
 }
 
 # Display women aggregations
-cat("\n--- Women Aggregations (WomenIndividualData) ---\n")
+cat("\n--- Women Aggregations (WomanIndividualData) ---\n")
 if ("linked_women_women_15to49" %in% names(std_data)) {
   cat("Women columns found:\n")
   women_cols <- grep("^linked_women_", names(std_data), value = TRUE)

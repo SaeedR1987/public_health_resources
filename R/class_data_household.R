@@ -25,7 +25,7 @@
 #' * `roster`: IndividualData - household roster data
 #' * `deaths`: DeathIndividualData - death records
 #' * `water_containers`: WaterContainerData - water container assessments
-#' * `women`: WomenIndividualData - women's questionnaire data
+#' * `women`: WomanIndividualData - women's questionnaire data
 #' * `nutrition`: NutritionIndividualData - nutrition assessments
 #' * `health`: HealthIndividualData - health assessments
 #'
@@ -56,7 +56,7 @@
 #' * NutritionIndividualData: Aggregates children under 2 years, children 2 to <5 years,
 #'   and total children <5 years based on age in months
 #' * HealthIndividualData: Counts total number of people recorded (rows)
-#' * WomenIndividualData: Counts women aged 15-49 years based on age
+#' * WomanIndividualData: Counts women aged 15-49 years based on age
 #'
 #' Utility methods such as `summarize_weights()` provide quick field diagnostics.
 #'
@@ -1097,7 +1097,7 @@ HouseholdData <- R6::R6Class(
                 link_name,
                 linked_obj
               )
-            } else if (inherits(linked_obj, "WomenIndividualData")) {
+            } else if (inherits(linked_obj, "WomanIndividualData")) {
               agg_result <- private$..aggregate_women_data(
                 hh_data,
                 linked_data,
@@ -1909,7 +1909,7 @@ HouseholdData <- R6::R6Class(
     # Aggregate Women Data from Linked Dataset
     #
     # @description
-    # Internal helper that aggregates women data from linked WomenIndividualData
+    # Internal helper that aggregates women data from linked WomanIndividualData
     #
     # @param hh_data Data frame of household data to augment
     # @param women_data Data frame of women data from linked dataset
@@ -1922,7 +1922,7 @@ HouseholdData <- R6::R6Class(
     # @return Modified household data frame with aggregated women columns
     #
     # @details
-    # Counts women aged 15-49 per household (all rows in WomenIndividualData represent eligible women)
+    # Counts women aged 15-49 per household (all rows in WomanIndividualData represent eligible women)
     ..aggregate_women_data = function(
       hh_data,
       women_data,
