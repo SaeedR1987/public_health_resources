@@ -91,6 +91,16 @@ public = list(
     )
     invisible(self)
   }
+),
+
+private = list(
+  ..additional_get_fields = function() {
+    unique(c(super$..additional_get_fields(), "..tool_type"))
+  },
+
+  ..additional_set_fields = function() {
+    unique(c(super$..additional_set_fields(), "..tool_type"))
+  }
 )
 
 )

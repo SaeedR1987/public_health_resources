@@ -90,6 +90,19 @@ public = list(
     )
     invisible(self)
   }
+),
+
+private = list(
+  # @field observation_type Type of observation.
+  ..observation_type = NULL,
+
+  ..additional_get_fields = function() {
+    unique(c(super$..additional_get_fields(), "..tool_type", "..observation_type"))
+  },
+
+  ..additional_set_fields = function() {
+    unique(c(super$..additional_set_fields(), "..tool_type", "..observation_type"))
+  }
 )
 )
 

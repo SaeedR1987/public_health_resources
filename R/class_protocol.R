@@ -1096,23 +1096,23 @@ Protocol <- R6::R6Class(
     },
 
     # @description Check whether a tool with a specific role exists.
-    #   Uses \code{call()} to query tools by role and verify that
-    #   a tool with that role exists and has a valid name.
+    #   Compares the normalized role against the normalized names of
+    #   \code{self$tools} (same normalization as role-based \code{get()}/
+    #   \code{call()} lookups), so no failure is needed to detect absence.
     # @param role Character. Role identifier to check for tool availability.
-    # @return Logical. \code{TRUE} if a tool with the specified role exists
-    #   and has a valid name, \code{FALSE} otherwise.
+    # @return Logical. \code{TRUE} if exactly one tool matches the role,
+    #   \code{FALSE} otherwise.
     # @keywords internal
     ..has_tool_role = function(role) {
-      out <- tryCatch(
-        self$call(
-          field = "tools",
-          role = role,
-          member = "get_name",
-          update_modified = FALSE
-        ),
-        error = function(e) NULL
-      )
-      is.character(out) && length(out) == 1L && nzchar(out)
+      if (!is.character(role) || length(role) != 1L || is.na(role) || !nzchar(role)) {
+        return(FALSE)
+      }
+      nms <- names(self$tools)
+      if (is.null(nms) || length(nms) == 0L) {
+        return(FALSE)
+      }
+      normalized <- vapply(nms, private$..normalize_role_name, character(1L))
+      sum(normalized == private$..normalize_role_name(role)) == 1L
     },
 
     # @description Collect unique indicator codes from included revised tools.
