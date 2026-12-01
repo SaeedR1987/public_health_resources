@@ -87,5 +87,18 @@ public = list(
     )
     invisible(self)
   }
+),
+
+private = list(
+  # @field kii_type Type of KII.
+  ..kii_type = NULL,
+
+  ..additional_get_fields = function() {
+    unique(c(super$..additional_get_fields(), "..tool_type", "..kii_type"))
+  },
+
+  ..additional_set_fields = function() {
+    unique(c(super$..additional_set_fields(), "..tool_type", "..kii_type"))
+  }
 )
 )
