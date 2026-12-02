@@ -116,7 +116,6 @@ View(drc_mort$get(field = "..change_log"))
 vm_std <- drc_mort$get(field = "..variable_map")
 vm_std
 
-
 vl_std <- drc_mort$get(field = "..value_map")
 vl_std
 
@@ -272,6 +271,12 @@ fsl_analytics <- drc_mort$generate_data_analytics(
   stage = "standardized",
   type = "fsl"
 )
+
+
+plot_stacked_bar(
+  survey_design = fsl_analytics$get(field = "..survey_design"),
+  category_var = "fsl_hhs_cat_ipc", overall_label = TRUE, show_labels = TRUE
+  )
 
 fsl_analytics$run_analysis()
 

@@ -643,7 +643,7 @@ plot_age_distribution <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -1055,7 +1055,7 @@ plot_ridge_distribution <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -1322,7 +1322,7 @@ plot_ridge_distribution_by_group <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_not_null(
         numeric_col,
@@ -2330,7 +2330,7 @@ plot_iycf_areagraph <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -3440,7 +3440,7 @@ plot_domain_radar <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -3800,7 +3800,7 @@ plot_domain_distribution <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -4305,6 +4305,11 @@ plot_stacked_bar <- function(
 
       # If requested, show NA as an explicit category in the fill var
       if (show_NA) {
+        src_levels <- if (is.factor(df[[fill_var]])) {
+          levels(df[[fill_var]])
+        } else {
+          NULL
+        }
         df <- df |>
           dplyr::mutate(
             !!rlang::sym(fill_var) := dplyr::if_else(
@@ -4313,6 +4318,13 @@ plot_stacked_bar <- function(
               as.character(!!rlang::sym(fill_var))
             )
           )
+        # Keep the original factor order, appending "NA" as the last level
+        if (!is.null(src_levels)) {
+          df[[fill_var]] <- factor(
+            df[[fill_var]],
+            levels = union(src_levels, "NA")
+          )
+        }
       }
 
       # Set legend label
@@ -4371,6 +4383,14 @@ plot_stacked_bar <- function(
           colors <- phrutils::get_color_palette(
             type = color_palette,
             n = n_colors
+          )
+        }
+
+        # Preserve source factor level order (df_plot values are character)
+        if (is.factor(df[[fill_var]])) {
+          df_plot[[fill_var]] <- factor(
+            df_plot[[fill_var]],
+            levels = levels(df[[fill_var]])
           )
         }
 
@@ -4514,6 +4534,14 @@ plot_stacked_bar <- function(
           colors <- phrutils::get_color_palette(
             type = color_palette,
             n = n_colors
+          )
+        }
+
+        # Preserve source factor level order (df_plot values are character)
+        if (is.factor(df[[fill_var]])) {
+          df_plot[[fill_var]] <- factor(
+            df_plot[[fill_var]],
+            levels = levels(df[[fill_var]])
           )
         }
 
@@ -4668,7 +4696,7 @@ plot_stacked_bar_multiple_vars <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value with non-NULL defaults
       legend_position <- phrutils::ensure_value(legend_position, "bottom")
       weighted <- phrutils::ensure_value(weighted, FALSE)
@@ -6493,7 +6521,7 @@ plot_treemap <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value to all potentially NULL arguments early with appropriate non-NULL defaults
       color_palette <- phrutils::ensure_value(color_palette, "reach1")
       label_size <- phrutils::ensure_value(label_size, 1)
@@ -6948,7 +6976,7 @@ plot_sankey <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value with non-NULL defaults
       color_palette <- phrutils::ensure_value(color_palette, "reach1")
       legend_position <- phrutils::ensure_value(legend_position, "bottom")
@@ -7398,7 +7426,7 @@ plot_ci_bar_percentage <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       is_survey <- inherits(
         survey_design,
         c("tbl_svy", "survey.design", "survey.design2", "svyrep.design")
@@ -7708,6 +7736,15 @@ plot_ci_bar_percentage <- function(
 
       # PLOTTING (shared for both paths)
 
+      # Preserve source factor level order (categories were cast to character)
+      if (is.factor(df[[category_var]])) {
+        cat_levels <- levels(df[[category_var]])
+        cat_col <- if (has_grouping) "fill_var" else "x_var"
+        if (cat_col %in% names(df_plot)) {
+          df_plot[[cat_col]] <- factor(df_plot[[cat_col]], levels = cat_levels)
+        }
+      }
+
       # Get colors
       n_cats <- if (has_grouping) {
         length(unique(df_plot$fill_var))
@@ -7886,7 +7923,7 @@ plot_ci_point_mean <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       is_survey <- inherits(
         survey_design,
         c("tbl_svy", "survey.design", "survey.design2", "svyrep.design")
@@ -8388,7 +8425,7 @@ plot_scatter <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Standard validation block
       phrutils::phr_validate_logical(weighted, origin = origin, soft = FALSE)
       phrutils::phr_validate_logical(
@@ -8656,7 +8693,7 @@ plot_donut <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value with non-NULL defaults
       color_palette <- phrutils::ensure_value(color_palette, "reach1")
       legend_position <- phrutils::ensure_value(legend_position, "right")
@@ -8803,6 +8840,17 @@ plot_donut <- function(
 
       has_value_var <- !is.null(value_var)
 
+      # Respect a pre-ordered factor; otherwise slices are sorted by size
+      source_is_factor <- is.factor(df[[category_var]])
+      source_levels <- if (source_is_factor) levels(df[[category_var]]) else NULL
+      order_slices <- function(d, size_col) {
+        if (source_is_factor) {
+          dplyr::arrange(d, !!category_sym)
+        } else {
+          dplyr::arrange(d, dplyr::desc(.data[[size_col]]))
+        }
+      }
+
       if (!has_value_var) {
         # Use phr_calc for consistent survey-weighted proportions
         calc_df <- phr_calc_survey_categorical_single(
@@ -8814,15 +8862,20 @@ plot_donut <- function(
 
         df_plot <- calc_df |>
           dplyr::mutate(
-            !!category_sym := factor(
-              gsub(cat_prefix, "", .data$indicator_name, fixed = TRUE)
-            ),
+            !!category_sym := {
+              cat_chr <- gsub(cat_prefix, "", .data$indicator_name, fixed = TRUE)
+              if (source_is_factor) {
+                factor(cat_chr, levels = source_levels)
+              } else {
+                factor(cat_chr)
+              }
+            },
             n = .data$n_unweighted,
             count = as.integer(.data$n_unweighted),
             pct = .data$point.estimate
           ) |>
           dplyr::filter(!is.na(!!category_sym)) |>
-          dplyr::arrange(dplyr::desc(pct)) |>
+          order_slices("pct") |>
           dplyr::mutate(
             ymax = cumsum(pct),
             ymin = dplyr::lag(ymax, default = 0),
@@ -8852,7 +8905,7 @@ plot_donut <- function(
             count = dplyr::n(),
             .groups = "drop"
           ) |>
-          dplyr::arrange(dplyr::desc(n)) |>
+          order_slices("n") |>
           dplyr::mutate(
             pct = n / sum(n) * 100,
             ymax = cumsum(pct),
@@ -9064,7 +9117,7 @@ plot_crosstab <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value with non-NULL defaults
       weighted <- phrutils::ensure_value(weighted, FALSE)
       percentage_by <- phrutils::ensure_value(percentage_by, "total")
@@ -9827,7 +9880,7 @@ table_frequency <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
 
       is_srvyr <- inherits(survey_design, "tbl_svy")
 
@@ -11480,7 +11533,7 @@ table_frequency_v2 <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
 
       working_df <- df
 
