@@ -643,7 +643,7 @@ plot_age_distribution <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -1055,7 +1055,7 @@ plot_ridge_distribution <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -1322,7 +1322,7 @@ plot_ridge_distribution_by_group <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_not_null(
         numeric_col,
@@ -2330,7 +2330,7 @@ plot_iycf_areagraph <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -3440,7 +3440,7 @@ plot_domain_radar <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -3800,7 +3800,7 @@ plot_domain_distribution <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Validate inputs
       phrutils::phr_validate_character(
         legend_position,
@@ -4696,7 +4696,7 @@ plot_stacked_bar_multiple_vars <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value with non-NULL defaults
       legend_position <- phrutils::ensure_value(legend_position, "bottom")
       weighted <- phrutils::ensure_value(weighted, FALSE)
@@ -6521,7 +6521,7 @@ plot_treemap <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value to all potentially NULL arguments early with appropriate non-NULL defaults
       color_palette <- phrutils::ensure_value(color_palette, "reach1")
       label_size <- phrutils::ensure_value(label_size, 1)
@@ -6976,7 +6976,7 @@ plot_sankey <- function(
         )
       }
 
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value with non-NULL defaults
       color_palette <- phrutils::ensure_value(color_palette, "reach1")
       legend_position <- phrutils::ensure_value(legend_position, "bottom")
@@ -7426,7 +7426,7 @@ plot_ci_bar_percentage <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       is_survey <- inherits(
         survey_design,
         c("tbl_svy", "survey.design", "survey.design2", "svyrep.design")
@@ -7923,7 +7923,7 @@ plot_ci_point_mean <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       is_survey <- inherits(
         survey_design,
         c("tbl_svy", "survey.design", "survey.design2", "svyrep.design")
@@ -8425,7 +8425,7 @@ plot_scatter <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Standard validation block
       phrutils::phr_validate_logical(weighted, origin = origin, soft = FALSE)
       phrutils::phr_validate_logical(
@@ -8693,7 +8693,7 @@ plot_donut <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value with non-NULL defaults
       color_palette <- phrutils::ensure_value(color_palette, "reach1")
       legend_position <- phrutils::ensure_value(legend_position, "right")
@@ -9117,7 +9117,7 @@ plot_crosstab <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
       # Apply phrutils::ensure_value with non-NULL defaults
       weighted <- phrutils::ensure_value(weighted, FALSE)
       percentage_by <- phrutils::ensure_value(percentage_by, "total")
@@ -9880,7 +9880,7 @@ table_frequency <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
 
       is_srvyr <- inherits(survey_design, "tbl_svy")
 
@@ -11533,7 +11533,7 @@ table_frequency_v2 <- function(
 
   phrutils::phr_try(
     {
-      df <- phr_get_data_from_design(survey_design)
+      df <- phrutils::phr_get_data_from_design(survey_design)
 
       working_df <- df
 

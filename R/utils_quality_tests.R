@@ -23,7 +23,7 @@ quality_test_correlation <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) != 2) {
         phr_error(
@@ -91,7 +91,7 @@ quality_test_ttest <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) == 0 || length(variables) > 2) {
         phr_error(
@@ -170,7 +170,7 @@ quality_test_ttest <- function(
 quality_test_chisq <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) != 2) {
         phr_error(
@@ -246,7 +246,7 @@ quality_test_flag_percentage <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) != 1) {
         phr_error(
@@ -301,7 +301,7 @@ quality_test_flag_percentage <- function(
 quality_test_missing_percentage <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) == 0) {
         phr_error(
@@ -363,7 +363,7 @@ quality_test_outlier_percentage <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Validate variables is not NULL and has correct length
       if (is.null(variables) || length(variables) != 1) {
@@ -477,7 +477,7 @@ quality_test_outlier_percentage <- function(
 quality_test_coefficient_variation <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Validate variables is not NULL and has correct length
       if (is.null(variables) || length(variables) != 1) {
@@ -589,7 +589,7 @@ quality_test_range_violation <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Validate variables is not NULL and has correct length
       if (is.null(variables) || length(variables) != 1) {
@@ -721,7 +721,7 @@ quality_test_range_violation <- function(
 quality_test_sd <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Validate variables is not NULL and has correct length
       if (is.null(variables) || length(variables) != 1) {
@@ -811,7 +811,7 @@ quality_test_sd_across_percentage <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Validate variables is not NULL and has at least 2 variables
       if (is.null(variables) || length(variables) < 2) {
@@ -966,7 +966,7 @@ quality_test_any_flag_percentage <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Validate variables is not NULL and has at least 1 variable
       if (is.null(variables) || length(variables) < 1) {
@@ -1091,7 +1091,7 @@ quality_test_sexratio <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 1L) {
         phr_error(
@@ -1219,7 +1219,7 @@ quality_test_ageratio <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
         phr_error(
@@ -1390,7 +1390,7 @@ digit_preference_score <- function(x, digits = 1, values = 0:9) {
 quality_test_digit_preference <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 1L) {
         phr_error(
@@ -1454,7 +1454,7 @@ quality_test_digit_preference <- function(survey_design, variables) {
 quality_test_anova <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
         phr_error(
@@ -1545,7 +1545,7 @@ quality_test_anova <- function(survey_design, variables) {
 quality_test_chisq_binary <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
         phr_error(
@@ -1636,7 +1636,7 @@ quality_test_binomial_ratio_rowwise <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
         phr_error(
@@ -1761,7 +1761,7 @@ quality_test_ttest_summary_rowwise <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) < 2L) {
         phr_error(
@@ -1873,7 +1873,7 @@ quality_test_poisson_ratio <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
         phr_error(
@@ -1975,7 +1975,7 @@ quality_test_poisson_ratio <- function(
 quality_test_count <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 1L) {
         phr_error(
@@ -2202,7 +2202,7 @@ quality_test_index_dispersion <- function(survey_design, variables) {
 quality_test_events_months_distribution <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Validate inputs
       if (!is.character(variables) || length(variables) != 2L) {
@@ -2374,7 +2374,7 @@ quality_test_events_months_distribution <- function(survey_design, variables) {
 quality_test_anova_by_exposure <- function(survey_design, variables) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Expect exactly 3 columns: events, exposure, group
       if (!is.character(variables) || length(variables) != 3L) {
@@ -2708,7 +2708,7 @@ quality_test_sexratio_count <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Expect exactly 2 variables: num_male, num_female
       if (!is.character(variables) || length(variables) != 2L) {
@@ -2861,7 +2861,7 @@ quality_test_sexratio_count_group <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Expect exactly 3 variables: num_male, num_female, group
       if (!is.character(variables) || length(variables) != 3L) {
@@ -2990,7 +2990,7 @@ quality_test_ageratio_count <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Expect exactly 2 variables: agegroup1_count, agegroup2_count
       if (!is.character(variables) || length(variables) != 2L) {
@@ -3143,7 +3143,7 @@ quality_test_ageratio_count_group <- function(
 ) {
   phrutils::phr_try(
     {
-      data <- phr_get_data_from_design(survey_design)
+      data <- phrutils::phr_get_data_from_design(survey_design)
 
       # Expect exactly 3 variables: agegroup1_count, agegroup2_count, group
       if (!is.character(variables) || length(variables) != 3L) {
