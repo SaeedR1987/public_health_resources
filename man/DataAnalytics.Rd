@@ -83,6 +83,7 @@ initialized R6 object. The Data generation hook reports these as warnings.
     \item \href{#method-DataAnalytics-summary}{\code{DataAnalytics$summary()}}
     \item \href{#method-DataAnalytics-run_quality_checks}{\code{DataAnalytics$run_quality_checks()}}
     \item \href{#method-DataAnalytics-run_outputs}{\code{DataAnalytics$run_outputs()}}
+    \item \href{#method-DataAnalytics-generate_monitoring_report}{\code{DataAnalytics$generate_monitoring_report()}}
     \item \href{#method-DataAnalytics-add_all_to_dap}{\code{DataAnalytics$add_all_to_dap()}}
     \item \href{#method-DataAnalytics-run_analysis}{\code{DataAnalytics$run_analysis()}}
     \item \href{#method-DataAnalytics-quality_diagnose}{\code{DataAnalytics$quality_diagnose()}}
@@ -237,6 +238,50 @@ language-specific field is absent.}
   }
   \subsection{Returns}{
     Invisibly returns a list with \code{visualizations} and \code{tables}
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-DataAnalytics-generate_monitoring_report"></a>}}
+\if{latex}{\out{\hypertarget{method-DataAnalytics-generate_monitoring_report}{}}}
+\subsection{\code{DataAnalytics$generate_monitoring_report()}}{
+  Generate data collection monitoring tables.
+
+Builds flextables summarising data collection progress and stores them
+under the role name \code{"monitoring"} in \code{tables}:
+\itemize{
+  \item \code{tables$monitoring$overall}: \code{summary},
+    \code{summary_by_date} and \code{summary_by_strata}.
+  \item \code{tables$monitoring$enum_id}: the same three tables,
+    disaggregated by enumerator (and, for the by-date and by-strata
+    tables, additionally by date or stratum).
+  \item \code{tables$monitoring$cluster}: as above, disaggregated by
+    \code{cluster_id}, falling back to \code{cluster_id_numeric} and then
+    \code{site}.
+}
+Indicators are number of interviews, enumerators, days of data
+collection, non-response rate (from \code{consent} and its \code{yes}
+value in the value map), average/minimum/maximum interview time and
+average household size. Any indicator or table whose variables are not
+mapped in the variable map (or value map) is skipped.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{DataAnalytics$generate_monitoring_report(
+  stage = c("standardized", "clean", "raw")
+)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{stage}}{The data stage to summarise: \code{"standardized"} (default),
+\code{"clean"} or \code{"raw"}. Falls back to the data this object was
+created with if that stage is not available on the parent Data object.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    Invisibly returns self.
   }
 }
 
