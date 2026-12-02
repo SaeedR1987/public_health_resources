@@ -439,6 +439,227 @@ DataAnalytics <- R6::R6Class(
       )
     },
 
+    #' @description Generate data collection monitoring tables.
+    #'
+    #' Builds flextables summarising data collection progress and stores them
+    #' under the role name \code{"monitoring"} in \code{tables}:
+    #' \itemize{
+    #'   \item \code{tables$monitoring$overall}: \code{summary},
+    #'     \code{summary_by_date} and \code{summary_by_strata}.
+    #'   \item \code{tables$monitoring$enum_id}: the same three tables,
+    #'     disaggregated by enumerator (and, for the by-date and by-strata
+    #'     tables, additionally by date or stratum).
+    #'   \item \code{tables$monitoring$cluster}: as above, disaggregated by
+    #'     \code{cluster_id}, falling back to \code{cluster_id_numeric} and then
+    #'     \code{site}.
+    #' }
+    #' Indicators are number of interviews, enumerators, days of data
+    #' collection, non-response rate (from \code{consent} and its \code{yes}
+    #' value in the value map), average/minimum/maximum interview time and
+    #' average household size. Any indicator or table whose variables are not
+    #' mapped in the variable map (or value map) is skipped.
+    #'
+    #' @param stage The data stage to summarise: \code{"standardized"} (default),
+    #'   \code{"clean"} or \code{"raw"}. Falls back to the data this object was
+    #'   created with if that stage is not available on the parent Data object.
+    #' @return Invisibly returns self.
+    generate_monitoring_report = function(
+      stage = c("standardized", "clean", "raw")
+    ) {
+      stage <- match.arg(stage)
+      origin <- paste0(private$..dataset_name, "$generate_monitoring_report")
+
+      private$..phr_try(
+        {
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE, name = origin,
+            message = private$..phr_txt("Generating monitoring report (stage '{stage}') for {private$..dataset_name}.")
+          )
+
+          df <- NULL
+          if (!is.null(private$..parent_data_object)) {
+            df <- tryCatch(
+              private$..parent_data_object$get_data(stage),
+              error = function(e) NULL
+            )
+          }
+          if (!is.data.frame(df) || nrow(df) == 0) df <- private$..data
+          if (!is.data.frame(df) || nrow(df) == 0) {
+            phrutils::phr_warning(
+              message = private$..phr_txt("No data available to generate the monitoring report."),
+              origin = origin
+            )
+            return(invisible(self))
+          }
+          df <- as.data.frame(df)
+
+          vm <- private$..variable_map %||% list()
+          col_for <- function(roles) {
+            for (role in roles) {
+              v <- as.character(unlist(vm[[role]]))
+              v <- v[!is.na(v) & nzchar(v) & v %in% names(df)]
+              if (length(v)) return(list(col = v[1], role = role))
+            }
+            NULL
+          }
+
+          # Working frame with standardised internal columns
+          d <- data.frame(.row = seq_len(nrow(df)))
+          has <- list()
+
+          enum <- col_for("enum_id")
+          if (!is.null(enum)) { d$.enum <- df[[enum$col]]; has$enum <- TRUE }
+
+          dt <- col_for("date_survey")
+          if (!is.null(dt)) {
+            x <- df[[dt$col]]
+            x <- if (inherits(x, "Date")) x else if (inherits(x, "POSIXt")) as.Date(x) else
+              suppressWarnings(as.Date(as.character(x)))
+            if (any(!is.na(x))) { d$.date <- x; has$date <- TRUE }
+          }
+
+          st <- col_for("stratum")
+          if (!is.null(st)) { d$.stratum <- df[[st$col]]; has$stratum <- TRUE }
+
+          cl <- col_for(c("cluster_id", "cluster_id_numeric", "site"))
+          if (!is.null(cl)) { d$.cluster <- df[[cl$col]]; has$cluster <- TRUE }
+
+          cs <- col_for("consent")
+          yes_vals <- as.character(unlist(
+            (private$..value_map %||% list())[["consent"]][["yes"]]
+          ))
+          yes_vals <- yes_vals[!is.na(yes_vals)]
+          if (!is.null(cs) && length(yes_vals)) {
+            cv <- trimws(as.character(df[[cs$col]]))
+            cv[!nzchar(cv)] <- NA_character_
+            d$.consent <- ifelse(is.na(cv), NA, cv %in% trimws(yes_vals))
+            has$consent <- TRUE
+          }
+
+          it <- col_for("interview_time")
+          if (!is.null(it)) {
+            d$.time <- suppressWarnings(as.numeric(as.character(df[[it$col]])))
+            if (any(is.finite(d$.time))) has$time <- TRUE
+          }
+
+          hs <- col_for("hh_size")
+          if (!is.null(hs)) {
+            d$.hhsize <- suppressWarnings(as.numeric(as.character(df[[hs$col]])))
+            if (any(is.finite(d$.hhsize))) has$hhsize <- TRUE
+          }
+
+          fin <- function(x, f) {
+            x <- x[is.finite(x)]
+            if (length(x)) round(f(x), 1) else NA_real_
+          }
+
+          # Indicator values for a subset of rows; `drop` removes indicators
+          # that are constant for the grouping in use
+          metrics <- function(x, drop = character()) {
+            out <- list("Interviews completed" = nrow(x))
+            if (isTRUE(has$enum) && !"enum" %in% drop) {
+              out[["Enumerators"]] <- length(unique(stats::na.omit(x$.enum)))
+            }
+            if (isTRUE(has$date) && !"date" %in% drop) {
+              out[["Days of data collection"]] <- length(unique(stats::na.omit(x$.date)))
+            }
+            if (isTRUE(has$consent)) {
+              n_resp <- sum(!is.na(x$.consent))
+              out[["Non-response rate (%)"]] <- if (n_resp > 0) {
+                round(100 * sum(!x$.consent, na.rm = TRUE) / n_resp, 1)
+              } else NA_real_
+            }
+            if (isTRUE(has$time)) {
+              out[["Average interview time (mins)"]] <- fin(x$.time, mean)
+              out[["Minimum interview time (mins)"]] <- fin(x$.time, min)
+              out[["Maximum interview time (mins)"]] <- fin(x$.time, max)
+            }
+            if (isTRUE(has$hhsize)) {
+              out[["Average household size"]] <- fin(x$.hhsize, mean)
+            }
+            out
+          }
+
+          group_labels <- c(
+            .enum = "Enumerator", .date = "Date", .stratum = "Stratum",
+            .cluster = if (!is.null(cl) && identical(cl$role, "site")) "Site" else "Cluster"
+          )
+
+          # One row per group combination, one column per indicator
+          grouped_table <- function(groups) {
+            keys <- unique(d[, groups, drop = FALSE])
+            keys <- keys[do.call(order, unname(as.list(keys))), , drop = FALSE]
+            drop <- c(if (".enum" %in% groups) "enum", if (".date" %in% groups) "date")
+            rows <- lapply(seq_len(nrow(keys)), function(i) {
+              mask <- rep(TRUE, nrow(d))
+              for (g in groups) {
+                k <- keys[[g]][i]
+                mask <- mask & if (is.na(k)) is.na(d[[g]]) else (d[[g]] %in% k)
+              }
+              as.data.frame(metrics(d[mask, , drop = FALSE], drop), check.names = FALSE)
+            })
+            out <- do.call(rbind, rows)
+            lab <- as.data.frame(
+              lapply(keys[groups], function(v) if (inherits(v, "Date")) format(v) else as.character(v)),
+              stringsAsFactors = FALSE
+            )
+            names(lab) <- unname(group_labels[groups])
+            cbind(lab, out)
+          }
+
+          overall_table <- function() {
+            m <- metrics(d)
+            data.frame(
+              Indicator = names(m),
+              Value = vapply(m, function(v) if (is.na(v)) "-" else format(v, big.mark = ","), character(1)),
+              stringsAsFactors = FALSE
+            )
+          }
+
+          to_flextable <- function(tab) {
+            ft <- flextable::flextable(tab)
+            ft <- tryCatch(apply_phr_flextable_theme(ft), error = function(e) ft)
+            if (!inherits(ft, "flextable")) ft <- flextable::flextable(tab)
+            flextable::autofit(ft)
+          }
+
+          self$tables[["monitoring"]] <- list()
+          store <- function(role, key, tab) {
+            self$tables[["monitoring"]][[role]][[key]] <- to_flextable(tab)
+          }
+
+          # role -> grouping columns that prefix every table in that role
+          roles <- list(overall = character(0))
+          if (isTRUE(has$enum)) roles$enum_id <- ".enum"
+          if (isTRUE(has$cluster)) roles$cluster <- ".cluster"
+
+          for (role in names(roles)) {
+            base <- roles[[role]]
+            if (length(base) == 0) {
+              store(role, "summary", overall_table())
+            } else {
+              store(role, "summary", grouped_table(base))
+            }
+            if (isTRUE(has$date)) {
+              store(role, "summary_by_date", grouped_table(c(base, ".date")))
+            }
+            if (isTRUE(has$stratum)) {
+              store(role, "summary_by_strata", grouped_table(c(base, ".stratum")))
+            }
+          }
+
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE, name = origin,
+            message = private$..phr_txt("Monitoring report complete: {length(roles)} group(s) of tables.")
+          )
+
+          invisible(self)
+        },
+        on_error = "warn",
+        origin = origin
+      )
+    },
+
     #' @description Add all data columns to the data analysis plan(s).
     #'
     #' For every field set returned by \code{pre_add_all_to_dap()}, this
@@ -1096,6 +1317,7 @@ DataAnalytics <- R6::R6Class(
         "summary",
         "run_quality_checks",
         "run_outputs",
+        "generate_monitoring_report",
         "add_all_to_dap",
         "run_analysis",
         "quality_diagnose",
