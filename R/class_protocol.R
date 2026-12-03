@@ -523,7 +523,7 @@ Protocol <- R6::R6Class(
           }
 
           if (all(is.na(schema$sector))) {
-            phr_error(
+            phrutils::phr_error(
               origin = origin,
               message = private$..phr_txt(
                 "All 'sector' values in the objective schema are NA."

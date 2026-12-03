@@ -28,7 +28,7 @@ plot_correlogram <- function(
   phrutils::phr_try(
     {
       if (!requireNamespace("GGally", quietly = TRUE)) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "Package 'GGally' is required for plot_correlogram(). Install it with: install.packages('GGally')"
           ),
@@ -1047,7 +1047,7 @@ plot_ridge_distribution <- function(
   phrutils::phr_try(
     {
       if (!requireNamespace("ggridges", quietly = TRUE)) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "Package 'ggridges' is required for plot_ridge_distribution(). Install it with: install.packages('ggridges')"
           ),
@@ -1314,7 +1314,7 @@ plot_ridge_distribution_by_group <- function(
   phrutils::phr_try(
     {
       if (!requireNamespace("ggridges", quietly = TRUE)) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "Package 'ggridges' is required for plot_ridge_distribution_by_group(). Install it with: install.packages('ggridges')"
           ),
@@ -2322,7 +2322,7 @@ plot_iycf_areagraph <- function(
   phrutils::phr_try(
     {
       if (!requireNamespace("ggnewscale", quietly = TRUE)) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "Package 'ggnewscale' is required for plot_iycf_areagraph(). Install it with: install.packages('ggnewscale')"
           ),
@@ -3525,7 +3525,7 @@ plot_domain_radar <- function(
 
       # Check if length domain_cols == domain_labels
       if (!(length(domain_cols) == length(domain_labels))) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "The number of entries for domain_cols must equal the number of entries for domain_labels."
           ),
@@ -3832,7 +3832,7 @@ plot_domain_distribution <- function(
       # Extract domain names
       domain_names <- names(domain_list)
       if (is.null(domain_names) || any(domain_names == "")) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt("domain_list must be a named list with all elements named"),
           origin = origin
         )
@@ -3849,13 +3849,13 @@ plot_domain_distribution <- function(
 
         # Validate domain structure
         if (!is.list(domain_info)) {
-          phr_error(
+          phrutils::phr_error(
             phr_txt(paste0("Domain '", domain_name, "' must be a list")),
             origin = origin
           )
         }
         if (is.null(domain_info$responses)) {
-          phr_error(
+          phrutils::phr_error(
             phr_txt(paste0(
               "Domain '",
               domain_name,
@@ -4815,7 +4815,7 @@ plot_stacked_bar_multiple_vars <- function(
       } else if (length(color_palette) == length(category_vars)) {
         color_palettes <- color_palette
       } else {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(paste0(
             "color_palette must be length 1 or same length as category_vars (",
             length(category_vars),
@@ -4834,7 +4834,7 @@ plot_stacked_bar_multiple_vars <- function(
           soft = FALSE
         )
         if (length(category_labels) != length(category_vars)) {
-          phr_error(
+          phrutils::phr_error(
             phr_txt(paste0(
               "category_labels must be same length as category_vars. Expected ",
               length(category_vars),
@@ -4857,7 +4857,7 @@ plot_stacked_bar_multiple_vars <- function(
           } else if (length(legend_label) == length(category_vars)) {
             legend_labels <- legend_label
           } else {
-            phr_error(
+            phrutils::phr_error(
               phr_txt(paste0(
                 "When separate_legends=TRUE, legend_label must be length 1 or same length as category_vars (",
                 length(category_vars),
@@ -6513,7 +6513,7 @@ plot_treemap <- function(
   phrutils::phr_try(
     {
       if (!requireNamespace("treemapify", quietly = TRUE)) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "Package 'treemapify' is required for plot_treemap(). Install it with: install.packages('treemapify')"
           ),
@@ -6650,7 +6650,7 @@ plot_treemap <- function(
 
       # Check for treemapify package
       if (!requireNamespace("treemapify", quietly = TRUE)) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "Package 'treemapify' is required for plot_treemap. Please install it: install.packages('treemapify')"
           ),
@@ -6968,7 +6968,7 @@ plot_sankey <- function(
   phrutils::phr_try(
     {
       if (!requireNamespace("ggalluvial", quietly = TRUE)) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "Package 'ggalluvial' is required for plot_sankey(). Install it with: install.packages('ggalluvial')"
           ),
@@ -7065,7 +7065,7 @@ plot_sankey <- function(
           soft = FALSE
         )
         if (length(axis_labels) != length(axis_vars)) {
-          phr_error(
+          phrutils::phr_error(
             phr_txt(paste0(
               "axis_labels must be same length as axis_vars. Expected ",
               length(axis_vars),
@@ -7112,7 +7112,7 @@ plot_sankey <- function(
 
       # Check for ggalluvial package
       if (!requireNamespace("ggalluvial", quietly = TRUE)) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt(
             "Package 'ggalluvial' is required for plot_sankey. Please install it: install.packages('ggalluvial')"
           ),
@@ -7272,7 +7272,7 @@ plot_sankey <- function(
           )
         )
       } else {
-        phr_error(
+        phrutils::phr_error(
           phr_txt("plot_sankey currently supports 2-4 axes only"),
           origin = origin
         )
@@ -7979,13 +7979,13 @@ plot_ci_point_mean <- function(
       if (!is.null(ylim)) {
         phrutils::phr_validate_all_numeric(ylim, origin = origin, soft = FALSE)
         if (length(ylim) != 2) {
-          phr_error(
+          phrutils::phr_error(
             phr_txt("ylim must be a numeric vector of length 2 (c(min, max))"),
             origin = origin
           )
         }
         if (ylim[1] >= ylim[2]) {
-          phr_error(
+          phrutils::phr_error(
             phr_txt("ylim[1] must be less than ylim[2]"),
             origin = origin
           )
@@ -9211,7 +9211,7 @@ plot_crosstab <- function(
 
       # Validate percentage_by
       if (!percentage_by %in% c("total", "row", "column")) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt("percentage_by must be 'total', 'row', or 'column'"),
           origin = origin
         )
@@ -9219,7 +9219,7 @@ plot_crosstab <- function(
 
       # Validate gradient_by
       if (!gradient_by %in% c("all", "row", "column")) {
-        phr_error(
+        phrutils::phr_error(
           phr_txt("gradient_by must be 'all', 'row', or 'column'"),
           origin = origin
         )
@@ -9934,7 +9934,7 @@ table_frequency <- function(
 
       # Validate lengths match
       if (length(stat_type) != n_vars) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "stat_type must be length 1 or same length as variable"
@@ -9942,7 +9942,7 @@ table_frequency <- function(
         )
       }
       if (length(disaggregation) != n_vars) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "disaggregation must be length 1 or same length as variable"
@@ -9950,7 +9950,7 @@ table_frequency <- function(
         )
       }
       if (length(ratio_denominator) != n_vars) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "ratio_denominator must be length 1 or same length as variable"
@@ -9958,7 +9958,7 @@ table_frequency <- function(
         )
       }
       if (length(variable_label) != n_vars) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "variable_label must be length 1 or same length as variable"
@@ -9969,7 +9969,7 @@ table_frequency <- function(
       # Validate each stat_type
       for (st in stat_type) {
         if (!st %in% valid_stat_types) {
-          phr_error(
+          phrutils::phr_error(
             origin = origin,
             message = phr_txt(glue::glue(
               "stat_type must be one of: {paste(valid_stat_types, collapse=', ')}. Got '{st}'."
@@ -10003,7 +10003,7 @@ table_frequency <- function(
           )
         }
         if (stat_type[i] == "ratio" && is.null(ratio_denominator[[i]])) {
-          phr_error(
+          phrutils::phr_error(
             origin = origin,
             message = phr_txt(glue::glue(
               "ratio_denominator must be specified for variable '{variable[i]}' when stat_type = 'ratio'."
@@ -11585,7 +11585,7 @@ table_frequency_v2 <- function(
 
       # Validate lengths match
       if (length(stat_type) != n_vars) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "stat_type must be length 1 or same length as variable"
@@ -11593,7 +11593,7 @@ table_frequency_v2 <- function(
         )
       }
       if (length(disaggregation) != n_vars) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "disaggregation must be length 1 or same length as variable"
@@ -11601,7 +11601,7 @@ table_frequency_v2 <- function(
         )
       }
       if (length(ratio_denominator) != n_vars) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "ratio_denominator must be length 1 or same length as variable"
@@ -11609,7 +11609,7 @@ table_frequency_v2 <- function(
         )
       }
       if (length(variable_label) != n_vars) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "variable_label must be length 1 or same length as variable"
@@ -11620,7 +11620,7 @@ table_frequency_v2 <- function(
       # Validate each stat_type
       for (st in stat_type) {
         if (!st %in% valid_stat_types) {
-          phr_error(
+          phrutils::phr_error(
             origin = origin,
             message = phr_txt(glue::glue(
               "stat_type must be one of: {paste(valid_stat_types, collapse=', ')}. Got '{st}'."
@@ -11654,7 +11654,7 @@ table_frequency_v2 <- function(
           )
         }
         if (stat_type[i] == "ratio" && is.null(ratio_denominator[[i]])) {
-          phr_error(
+          phrutils::phr_error(
             origin = origin,
             message = phr_txt(glue::glue(
               "ratio_denominator must be specified for variable '{variable[i]}' when stat_type = 'ratio'."

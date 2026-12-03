@@ -26,7 +26,7 @@ quality_test_correlation <- function(
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) != 2) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_correlation",
           message = "Correlation test requires exactly 2 variables"
         )
@@ -94,7 +94,7 @@ quality_test_ttest <- function(
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) == 0 || length(variables) > 2) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ttest",
           message = "T-test requires 1 or 2 variables"
         )
@@ -173,7 +173,7 @@ quality_test_chisq <- function(survey_design, variables) {
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) != 2) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_chisq",
           message = "Chi-squared test requires exactly 2 variables"
         )
@@ -249,7 +249,7 @@ quality_test_flag_percentage <- function(
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_flag_percentage",
           message = "Flag percentage test requires exactly 1 variable"
         )
@@ -304,7 +304,7 @@ quality_test_missing_percentage <- function(survey_design, variables) {
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (length(variables) == 0) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_missing_percentage",
           message = "Missing percentage test requires at least 1 variable"
         )
@@ -367,7 +367,7 @@ quality_test_outlier_percentage <- function(
 
       # Validate variables is not NULL and has correct length
       if (is.null(variables) || length(variables) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_outlier_percentage",
           message = "Outlier test requires exactly 1 variable"
         )
@@ -375,7 +375,7 @@ quality_test_outlier_percentage <- function(
 
       # Validate variables is character
       if (!is.character(variables)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_outlier_percentage",
           message = "Variable name must be a character string"
         )
@@ -383,14 +383,14 @@ quality_test_outlier_percentage <- function(
 
       # Validate z_threshold is numeric and positive
       if (!is.numeric(z_threshold) || length(z_threshold) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_outlier_percentage",
           message = "z_threshold must be a single numeric value"
         )
       }
 
       if (is.na(z_threshold) || z_threshold <= 0) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_outlier_percentage",
           message = "z_threshold must be a positive number"
         )
@@ -481,7 +481,7 @@ quality_test_coefficient_variation <- function(survey_design, variables) {
 
       # Validate variables is not NULL and has correct length
       if (is.null(variables) || length(variables) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_coefficient_variation",
           message = "CV test requires exactly 1 variable"
         )
@@ -489,7 +489,7 @@ quality_test_coefficient_variation <- function(survey_design, variables) {
 
       # Validate variables is character
       if (!is.character(variables)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_coefficient_variation",
           message = "Variable name must be a character string"
         )
@@ -593,7 +593,7 @@ quality_test_range_violation <- function(
 
       # Validate variables is not NULL and has correct length
       if (is.null(variables) || length(variables) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_range_violation",
           message = "Range test requires exactly 1 variable"
         )
@@ -601,7 +601,7 @@ quality_test_range_violation <- function(
 
       # Validate variables is character
       if (!is.character(variables)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_range_violation",
           message = "Variable name must be a character string"
         )
@@ -609,7 +609,7 @@ quality_test_range_violation <- function(
 
       # Validate min_value is numeric
       if (!is.numeric(min_value) || length(min_value) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_range_violation",
           message = "min_value must be a single numeric value"
         )
@@ -617,7 +617,7 @@ quality_test_range_violation <- function(
 
       # Validate max_value is numeric
       if (!is.numeric(max_value) || length(max_value) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_range_violation",
           message = "max_value must be a single numeric value"
         )
@@ -625,14 +625,14 @@ quality_test_range_violation <- function(
 
       # Check that min_value and max_value are not NA
       if (is.na(min_value)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_range_violation",
           message = "min_value cannot be NA"
         )
       }
 
       if (is.na(max_value)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_range_violation",
           message = "max_value cannot be NA"
         )
@@ -640,7 +640,7 @@ quality_test_range_violation <- function(
 
       # Validate that min_value <= max_value
       if (min_value > max_value) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_range_violation",
           message = "min_value must be less than or equal to max_value"
         )
@@ -725,7 +725,7 @@ quality_test_sd <- function(survey_design, variables) {
 
       # Validate variables is not NULL and has correct length
       if (is.null(variables) || length(variables) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sd",
           message = "Standard deviation test requires exactly 1 variable"
         )
@@ -733,7 +733,7 @@ quality_test_sd <- function(survey_design, variables) {
 
       # Validate variables is character
       if (!is.character(variables)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sd",
           message = "Variable name must be a character string"
         )
@@ -815,7 +815,7 @@ quality_test_sd_across_percentage <- function(
 
       # Validate variables is not NULL and has at least 2 variables
       if (is.null(variables) || length(variables) < 2) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sd_across_percentage",
           message = "SD across percentage test requires at least 2 variables"
         )
@@ -823,7 +823,7 @@ quality_test_sd_across_percentage <- function(
 
       # Validate variables is character
       if (!is.character(variables)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sd_across_percentage",
           message = "Variable names must be a character vector"
         )
@@ -831,14 +831,14 @@ quality_test_sd_across_percentage <- function(
 
       # Validate threshold is numeric and positive
       if (!is.numeric(threshold) || length(threshold) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sd_across_percentage",
           message = "threshold must be a single numeric value"
         )
       }
 
       if (is.na(threshold) || threshold < 0) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sd_across_percentage",
           message = "threshold must be a non-negative number"
         )
@@ -970,7 +970,7 @@ quality_test_any_flag_percentage <- function(
 
       # Validate variables is not NULL and has at least 1 variable
       if (is.null(variables) || length(variables) < 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_any_flag_percentage",
           message = "Any flag percentage test requires at least 1 variable"
         )
@@ -978,7 +978,7 @@ quality_test_any_flag_percentage <- function(
 
       # Validate variables is character
       if (!is.character(variables)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_any_flag_percentage",
           message = "Variable names must be a character vector"
         )
@@ -986,7 +986,7 @@ quality_test_any_flag_percentage <- function(
 
       # Validate flag_value is provided and not NULL
       if (is.null(flag_value) || length(flag_value) != 1) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_any_flag_percentage",
           message = "flag_value must be a single value"
         )
@@ -1094,7 +1094,7 @@ quality_test_sexratio <- function(
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 1L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sexratio",
           message = "`variables` must be a single character column name"
         )
@@ -1109,21 +1109,21 @@ quality_test_sexratio <- function(
       }
 
       if (!is.numeric(expected_ratio_val) || length(expected_ratio_val) != 1L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sexratio",
           message = "`expected_ratio_val` must be a single numeric value (male:female)"
         )
       }
 
       if (!is.finite(expected_ratio_val) || expected_ratio_val <= 0) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sexratio",
           message = "`expected_ratio_val` must be a finite positive number"
         )
       }
 
       if (identical(male_val, female_val)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sexratio",
           message = "`male_val` and `female_val` must be different"
         )
@@ -1222,7 +1222,7 @@ quality_test_ageratio <- function(
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ageratio",
           message = "`variables` must be a character vector of length 2 (two column names)"
         )
@@ -1242,28 +1242,28 @@ quality_test_ageratio <- function(
       }
 
       if (identical(age_group_col1, age_group_col2)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ageratio",
           message = "The two column names in `variables` must be different"
         )
       }
 
       if (identical(yes_val, no_val)) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ageratio",
           message = "`yes_val` and `no_val` must be different"
         )
       }
 
       if (!is.numeric(expected_ratio_val) || length(expected_ratio_val) != 1L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ageratio",
           message = "`expected_ratio_val` must be a single numeric value (col1:col2)"
         )
       }
 
       if (!is.finite(expected_ratio_val) || expected_ratio_val <= 0) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ageratio",
           message = "`expected_ratio_val` must be a finite positive number"
         )
@@ -1393,7 +1393,7 @@ quality_test_digit_preference <- function(survey_design, variables) {
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 1L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_digit_preference",
           message = "`variables` must be a single character column name"
         )
@@ -1457,7 +1457,7 @@ quality_test_anova <- function(survey_design, variables) {
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_anova",
           message = "`variables` must be a character vector of exactly 2 column names (outcome, group)"
         )
@@ -1548,7 +1548,7 @@ quality_test_chisq_binary <- function(survey_design, variables) {
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_chisq_binary",
           message = "`variables` must be a character vector of exactly 2 column names"
         )
@@ -1639,7 +1639,7 @@ quality_test_binomial_ratio_rowwise <- function(
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_binomial_ratio_rowwise",
           message = "`variables` must be a character vector of exactly 2 column names (success, total)"
         )
@@ -1652,21 +1652,21 @@ quality_test_binomial_ratio_rowwise <- function(
           expected_ratio <= 0 ||
           expected_ratio >= 1
       ) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_binomial_ratio_rowwise",
           message = "`expected_ratio` must be a single numeric value strictly between 0 and 1"
         )
       }
 
       if (!alternative %in% c("two.sided", "greater", "less")) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_binomial_ratio_rowwise",
           message = "`alternative` must be one of 'two.sided', 'greater', or 'less'"
         )
       }
 
       if (!is.character(pval_colname) || length(pval_colname) != 1L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_binomial_ratio_rowwise",
           message = "`pval_colname` must be a single character string"
         )
@@ -1764,7 +1764,7 @@ quality_test_ttest_summary_rowwise <- function(
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) < 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ttest_summary_rowwise",
           message = "`variables` must be a character vector of at least 2 column names"
         )
@@ -1775,21 +1775,21 @@ quality_test_ttest_summary_rowwise <- function(
           length(expected_mean) != 1L ||
           is.na(expected_mean)
       ) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ttest_summary_rowwise",
           message = "`expected_mean` must be a single non-missing numeric value"
         )
       }
 
       if (!alternative %in% c("two.sided", "greater", "less")) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ttest_summary_rowwise",
           message = "`alternative` must be one of 'two.sided', 'greater', or 'less'"
         )
       }
 
       if (!is.character(pval_colname) || length(pval_colname) != 1L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ttest_summary_rowwise",
           message = "`pval_colname` must be a single character string"
         )
@@ -1876,7 +1876,7 @@ quality_test_poisson_ratio <- function(
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_poisson_ratio",
           message = "`variables` must be a character vector of exactly 2 column names (events, exposure)"
         )
@@ -1888,14 +1888,14 @@ quality_test_poisson_ratio <- function(
           is.na(expected_rate) ||
           expected_rate <= 0
       ) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_poisson_ratio",
           message = "`expected_rate` must be a single positive numeric value"
         )
       }
 
       if (!alternative %in% c("two.sided", "greater", "less")) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_poisson_ratio",
           message = "`alternative` must be one of 'two.sided', 'greater', or 'less'"
         )
@@ -1978,7 +1978,7 @@ quality_test_count <- function(survey_design, variables) {
       data <- phrutils::phr_get_data_from_design(survey_design)
 
       if (!is.character(variables) || length(variables) != 1L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_count",
           message = "`variables` must be a single character column name"
         )
@@ -2206,7 +2206,7 @@ quality_test_events_months_distribution <- function(survey_design, variables) {
 
       # Validate inputs
       if (!is.character(variables) || length(variables) != 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_events_months_distribution",
           message = "`variables` must be a character vector of exactly 2 column names (events, dates)"
         )
@@ -2378,7 +2378,7 @@ quality_test_anova_by_exposure <- function(survey_design, variables) {
 
       # Expect exactly 3 columns: events, exposure, group
       if (!is.character(variables) || length(variables) != 3L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_anova_by_exposure",
           message = "`variables` must be a character vector of exactly 3 column names (events, exposure, group)"
         )
@@ -2712,7 +2712,7 @@ quality_test_sexratio_count <- function(
 
       # Expect exactly 2 variables: num_male, num_female
       if (!is.character(variables) || length(variables) != 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sexratio_count_expected",
           message = "`variables` must be a character vector of length 2 (num_male, num_female)"
         )
@@ -2865,7 +2865,7 @@ quality_test_sexratio_count_group <- function(
 
       # Expect exactly 3 variables: num_male, num_female, group
       if (!is.character(variables) || length(variables) != 3L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_sexratio_count_group",
           message = "`variables` must be a character vector of length 3 (num_male, num_female, group column)"
         )
@@ -2994,7 +2994,7 @@ quality_test_ageratio_count <- function(
 
       # Expect exactly 2 variables: agegroup1_count, agegroup2_count
       if (!is.character(variables) || length(variables) != 2L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ageratio_count",
           message = "`variables` must be a character vector of length 2 (agegroup1_count, agegroup2_count)"
         )
@@ -3147,7 +3147,7 @@ quality_test_ageratio_count_group <- function(
 
       # Expect exactly 3 variables: agegroup1_count, agegroup2_count, group
       if (!is.character(variables) || length(variables) != 3L) {
-        phr_error(
+        phrutils::phr_error(
           origin = "quality_test_ageratio_count_group",
           message = "`variables` must be a character vector of length 3 (agegroup1_count, agegroup2_count, group column)"
         )

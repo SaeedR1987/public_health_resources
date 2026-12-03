@@ -180,7 +180,7 @@ validate_objective_schema <- function(schema, soft = FALSE) {
     {
       # Must be a non-NULL data frame
       if (is.null(schema) || !is.data.frame(schema)) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt("Objective schema must be a data frame."),
           hint = phr_txt(
@@ -196,13 +196,13 @@ validate_objective_schema <- function(schema, soft = FALSE) {
           phrutils::phr_warning(origin = origin, message = msg)
           return(invisible(FALSE))
         }
-        phr_error(origin = origin, message = msg)
+        phrutils::phr_error(origin = origin, message = msg)
       }
 
       # Check required columns are present
       missing_cols <- setdiff(.objective_schema_required_cols, names(schema))
       if (length(missing_cols) > 0) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             glue::glue(
@@ -219,7 +219,7 @@ validate_objective_schema <- function(schema, soft = FALSE) {
 
       # Completeness: sector must not be all-NA
       if (all(is.na(schema$sector))) {
-        phr_error(
+        phrutils::phr_error(
           origin = origin,
           message = phr_txt(
             "All 'sector' values in the objective schema are NA."
@@ -235,7 +235,7 @@ validate_objective_schema <- function(schema, soft = FALSE) {
         if (soft) {
           phrutils::phr_warning(origin = origin, message = msg)
         } else {
-          phr_error(origin = origin, message = msg)
+          phrutils::phr_error(origin = origin, message = msg)
         }
       }
 
@@ -257,7 +257,7 @@ validate_objective_schema <- function(schema, soft = FALSE) {
         if (soft) {
           phrutils::phr_warning(origin = origin, message = msg)
         } else {
-          phr_error(origin = origin, message = msg)
+          phrutils::phr_error(origin = origin, message = msg)
         }
       }
 
