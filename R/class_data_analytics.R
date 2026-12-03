@@ -2658,7 +2658,7 @@ DataAnalytics <- R6::R6Class(
 
       private$..touch(
         log = TRUE, touch = FALSE, display = FALSE,
-        name = origin,
+        name = paste0(private$..dataset_name, "$run_outputs[", set_role, "]"),
         message = private$..phr_txt(
           "Running {nrow(outputs_schema)} output(s) for {private$..dataset_name} ('{set_role}')..."
         ))

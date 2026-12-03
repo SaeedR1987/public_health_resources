@@ -34,18 +34,15 @@ to add linked datasets.
 * `health`: HealthIndividualData - health assessments
 
 When `standardize()` is called, the `pre_standardize()` hook will:
-1. Generate survey weights via `generate_weights()` when a `SamplingFrame` is
-   stored in `private$..sampling_frame` and a stratum role is mapped in `variable_map`
-   (skipped silently if either is unavailable).
-2. Merge household-level variables to all linked datasets (if available):
+1. Merge household-level variables to all linked datasets (if available):
    `enum_id`, `device_id`, `date_survey`, `date_recall`, `weight`, `stratum`,
    `cluster_id`, `site`, `admin1`, `admin2`, `admin3`, `admin4`. Columns are
    added to the linked dataset under their canonical role names and registered
    in the linked object's `variable_map`; existing variables with those names
    are overwritten with household values.
-3. Standardize the linked datasets, re-standardizing any that were already
+2. Standardize the linked datasets, re-standardizing any that were already
    standardized when household variables were merged into them
-4. Aggregate data from linked datasets and add columns to household data with
+3. Aggregate data from linked datasets and add columns to household data with
    a naming convention like `linked_<name>_<column>` to show the source
 
 **Supported aggregations:**
@@ -62,6 +59,7 @@ When `standardize()` is called, the `pre_standardize()` hook will:
 * HealthIndividualData: Counts total number of people recorded (rows)
 * WomanIndividualData: Counts women aged 15-49 years based on age
 
+Survey weights are added on demand via `generate_weights(values, population, target_col)`.
 Utility methods such as `summarize_weights()` provide quick field diagnostics.
 
 
@@ -73,7 +71,7 @@ Initialization process:
 4. Loads default indicator and dependency schemas
 5. Auto-maps schema variables based on column names
 6. Establishes required and optional columns
-Generate Survey Weights from a Sampling Frame
+Generate Survey Weights from Group Population Sizes
 
 
 
@@ -86,14 +84,15 @@ Column selection priority for writing weights:
     accordingly.
 }
 
-Rows whose stratum value is \code{NA}, empty, or absent from the
-\code{SamplingFrame} receive \code{NA} weights and a warning is issued.
+The method errors when \code{values}/\code{population} are invalid, when
+\code{target_col} is not found in the data, or when any group in
+\code{values} is absent from \code{target_col}. Rows whose group is
+\code{NA}, empty, or absent from \code{values} receive \code{NA} weights
+and a warning is issued.
 }
 \section{Accessible fields}{
 
 * `optional_columns`: Character vector of optional columns commonly present in household data
-* `sampling_frame`: Optional \code{\link{SamplingFrame}} object used by \code{generate_weights()}
-  to derive survey weights from population totals per stratum.
 }
 
 \seealso{
@@ -162,21 +161,21 @@ Common roles: uuid, consent, date_survey, enum_id, cluster_id, stratum, weight, 
 \if{html}{\out{<a id="method-HouseholdData-generate_weights"></a>}}
 \if{latex}{\out{\hypertarget{method-HouseholdData-generate_weights}{}}}
 \subsection{\code{HouseholdData$generate_weights()}}{
-  Computes survey weights for each record by matching stratum values in the
-dataset against population totals held in a \code{\link{SamplingFrame}}.
-The weight for every row in stratum \eqn{s} is:
-\deqn{w_s = \frac{N_s / N}{n_s / n}}
-where \eqn{N_s} is the total population of stratum \eqn{s} (sum of
-\code{population_size} in the \code{SamplingFrame}), \eqn{N} is the grand
-total population across all strata, \eqn{n_s} is the number of surveyed
-households in stratum \eqn{s}, and \eqn{n} is the total sample size.
-This is the standard design weight for stratified sampling (proportion of
-population in the stratum divided by the proportion of the sample in the
-stratum).
+  Computes survey weights for each record by matching the values of a
+target column (e.g. stratum, residency status) against user-supplied
+population sizes per group. No sampling frame is required.
+The weight for every row in group \eqn{g} is:
+\deqn{w_g = \frac{N_g / N}{n_g / n}}
+where \eqn{N_g} is the supplied population size of group \eqn{g},
+\eqn{N} is the sum of the supplied population sizes, \eqn{n_g} is the
+number of surveyed records in group \eqn{g}, and \eqn{n} is the total
+number of records with a non-missing group value.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{HouseholdData$generate_weights(
-  sampling_frame = NULL,
+  values,
+  population,
+  target_col = NULL,
   stage = c("standardized", "clean", "raw")
 )}
     \if{html}{\out{</div>}}
@@ -184,9 +183,14 @@ stratum).
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{sampling_frame}}{Optional \code{\link{SamplingFrame}} object. When
-\code{NULL} (default), the method falls back to \code{self$sampling_frame}.
-If neither is available the method is skipped with an informational message.}
+      \item{\code{values}}{Character (or coercible) vector of group names, e.g.
+strata. Must be unique and every value must be present in
+\code{target_col}.}
+      \item{\code{population}}{Numeric vector of population sizes, one per element of
+\code{values} (same order).}
+      \item{\code{target_col}}{Character. Name of the column to weight by. When
+\code{NULL} (default), the column mapped to the \code{stratum} role in
+\code{variable_map} is used.}
       \item{\code{stage}}{Character. Which data stage to add the weight column to.
 One of \code{"standardized"} (default), \code{"clean"}, or \code{"raw"}.}
     }
