@@ -861,7 +861,7 @@ NutritionDataAnalytics <- R6::R6Class(
             data_analysis_plan = "..data_analysis_plan_muac"
           )
         } else {
-          phrutils::phr_message(origin, private$..phr_txt("Data present but data_analysis_plan_muac is empty. Skipping muac alt-weighting analysis."))
+          private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = private$..phr_txt("Data present but data_analysis_plan_muac is empty. Skipping muac alt-weighting analysis."))
         }
       }
 
@@ -959,9 +959,10 @@ NutritionDataAnalytics <- R6::R6Class(
       # Resolve the age-in-months column via variable_map
       age_col <- private$..variable_map[["age_months"]]
       if (is.null(age_col) || !age_col %in% names(sd_vars)) {
-        phrutils::phr_message(
-          origin,
-          "No age_months column found in data; MUAC age-adjustment weights cannot be computed."
+        private$..touch(
+          log = TRUE, touch = FALSE, display = FALSE,
+          name = origin,
+          message = "No age_months column found in data; MUAC age-adjustment weights cannot be computed."
         )
         return(NULL)
       }
@@ -976,9 +977,10 @@ NutritionDataAnalytics <- R6::R6Class(
       n_total <- n_0_23 + n_24_59
 
       if (n_total == 0) {
-        phrutils::phr_message(
-          origin,
-          "No children aged 0-59 months found; MUAC age-adjustment weights cannot be computed."
+        private$..touch(
+          log = TRUE, touch = FALSE, display = FALSE,
+          name = origin,
+          message = "No children aged 0-59 months found; MUAC age-adjustment weights cannot be computed."
         )
         return(NULL)
       }
@@ -997,9 +999,10 @@ NutritionDataAnalytics <- R6::R6Class(
         alt_weights[in_24_59] <- expected_prop_24_59 / sample_prop_24_59
       }
 
-      phrutils::phr_message(
-        origin,
-        glue::glue(
+      private$..touch(
+        log = TRUE, touch = FALSE, display = FALSE,
+        name = origin,
+        message = glue::glue(
           "MUAC age-adjustment weights computed: {n_0_23} children 0-23 months ",
           "(sample prop: {round(sample_prop_0_23, 3)}, expected: {round(expected_prop_0_23, 3)}), ",
           "{n_24_59} children 24-59 months ",

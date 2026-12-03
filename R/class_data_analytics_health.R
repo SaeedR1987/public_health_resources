@@ -439,7 +439,7 @@ HealthDataAnalytics <- R6::R6Class(
             data_analysis_plan = "data_analysis_plan_roster"
           )
         } else {
-          phrutils::phr_message(origin, private$..phr_txt("Linked roster data present but data_analysis_plan_roster is empty. Skipping roster analysis."))
+          private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = private$..phr_txt("Linked roster data present but data_analysis_plan_roster is empty. Skipping roster analysis."))
         }
       }
 
@@ -451,7 +451,7 @@ HealthDataAnalytics <- R6::R6Class(
             data_analysis_plan = "data_analysis_plan_health"
           )
         } else {
-          phrutils::phr_message(origin, private$..phr_txt("Linked health data present but data_analysis_plan_health is empty. Skipping health analysis."))
+          private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = private$..phr_txt("Linked health data present but data_analysis_plan_health is empty. Skipping health analysis."))
         }
       }
 
@@ -496,7 +496,7 @@ HealthDataAnalytics <- R6::R6Class(
             variable_map = "linked_ind_roster_variable_map"
           )
         } else {
-          phrutils::phr_message(origin, "Linked roster data present but outputs_schema_roster is empty. Skipping roster outputs.")
+          private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = "Linked roster data present but outputs_schema_roster is empty. Skipping roster outputs.")
         }
       }
 
@@ -510,7 +510,7 @@ HealthDataAnalytics <- R6::R6Class(
             variable_map = "linked_ind_health_variable_map"
           )
         } else {
-          phrutils::phr_message(origin, "Linked health data present but outputs_schema_health is empty. Skipping health outputs.")
+          private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = "Linked health data present but outputs_schema_health is empty. Skipping health outputs.")
         }
       }
 
