@@ -445,7 +445,9 @@ DataAnalytics <- R6::R6Class(
     #' under the role name \code{"monitoring"} in \code{tables}:
     #' \itemize{
     #'   \item \code{tables$monitoring$overall}: \code{summary},
-    #'     \code{summary_by_date} and \code{summary_by_strata}.
+    #'     \code{summary_by_date} and \code{summary_by_strata}, plus \code{flags}
+    #'     (n and \% of rows flagged for each \code{flag_*} column; present
+    #'     only when such columns exist).
     #'   \item \code{tables$monitoring$enum_id}: the same three tables,
     #'     disaggregated by enumerator (and, for the by-date and by-strata
     #'     tables, additionally by date or stratum).
@@ -645,6 +647,61 @@ DataAnalytics <- R6::R6Class(
             }
             if (isTRUE(has$stratum)) {
               store(role, "summary_by_strata", grouped_table(c(base, ".stratum")))
+            }
+          }
+
+          flag_cols <- grep("^flag_", names(df), value = TRUE)
+          is_flagged <- function(v) {
+            if (is.logical(v)) return(v)
+            if (is.numeric(v)) return(v == 1)
+            tolower(trimws(as.character(v))) %in% c("true", "yes", "1", "t", "y")
+          }
+          flag_df <- if (length(flag_cols)) {
+            as.data.frame(lapply(df[flag_cols], is_flagged), check.names = FALSE)
+          } else NULL
+
+          # Long table: one row per flag (and per group), with n and % flagged
+          flag_table <- function(base) {
+            keys <- if (length(base)) {
+              k <- unique(d[, base, drop = FALSE])
+              k[do.call(order, unname(as.list(k))), , drop = FALSE]
+            } else NULL
+            n_grp <- if (is.null(keys)) 1L else nrow(keys)
+            rows <- list()
+            for (i in seq_len(n_grp)) {
+              mask <- rep(TRUE, nrow(d))
+              lab <- NULL
+              if (!is.null(keys)) {
+                for (g in base) {
+                  k <- keys[[g]][i]
+                  mask <- mask & if (is.na(k)) is.na(d[[g]]) else (d[[g]] %in% k)
+                }
+                lab <- as.data.frame(
+                  lapply(keys[i, base, drop = FALSE], function(v) as.character(v)),
+                  stringsAsFactors = FALSE
+                )
+                names(lab) <- unname(group_labels[base])
+              }
+              for (f in flag_cols) {
+                v <- flag_df[[f]][mask]
+                n_valid <- sum(!is.na(v))
+                n_flag <- sum(v, na.rm = TRUE)
+                row <- data.frame(
+                  Flag = f,
+                  `Number flagged` = as.integer(n_flag),
+                  `Total` = as.integer(n_valid),
+                  `Percent flagged (%)` = if (n_valid > 0) round(100 * n_flag / n_valid, 1) else NA_real_,
+                  check.names = FALSE, stringsAsFactors = FALSE
+                )
+                rows[[length(rows) + 1L]] <- if (is.null(lab)) row else cbind(lab, row)
+              }
+            }
+            do.call(rbind, rows)
+          }
+
+          if (length(flag_cols)) {
+            for (role in names(roles)) {
+              store(role, "flags", flag_table(roles[[role]]))
             }
           }
 

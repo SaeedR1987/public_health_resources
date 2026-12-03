@@ -7,7 +7,8 @@ test_that("generate_monitoring_report stores overall, enumerator and cluster tab
     strat = c("x", "y", "x", "y", "x", "y"),
     agree = c("yes", "yes", "no", "yes", "yes", "yes"),
     mins = c(30, 40, 50, 20, NA, 60),
-    size = c(4, 5, 6, 3, 7, 5)
+    size = c(4, 5, 6, 3, 7, 5),
+    flag_short = c(TRUE, FALSE, TRUE, FALSE, FALSE, FALSE)
   )
   household <- suppressMessages(HouseholdData$new(data = data))
   household$set("..standardized_data", data)
@@ -25,7 +26,7 @@ test_that("generate_monitoring_report stores overall, enumerator and cluster tab
 
   expect_named(mon, c("overall", "enum_id", "cluster"))
   for (role in names(mon)) {
-    expect_named(mon[[role]], c("summary", "summary_by_date", "summary_by_strata"))
+    expect_named(mon[[role]], c("summary", "summary_by_date", "summary_by_strata", "flags"))
     expect_true(all(vapply(mon[[role]], inherits, logical(1), "flextable")))
   }
 
@@ -38,6 +39,13 @@ test_that("generate_monitoring_report stores overall, enumerator and cluster tab
   expect_equal(by_enum$Enumerator, c("a", "b"))
   expect_false("Enumerators" %in% names(by_enum))
   expect_equal(names(mon$cluster$summary$body$dataset)[1], "Site")
+
+  fl <- mon$overall$flags$body$dataset
+  expect_equal(fl$`Number flagged`, 2L)
+  expect_equal(fl$`Percent flagged (%)`, 33.3)
+  fe <- mon$enum_id$flags$body$dataset
+  expect_equal(names(fe)[1:2], c("Enumerator", "Flag"))
+  expect_equal(fe$`Number flagged`, c(1L, 1L))
 })
 
 test_that("generate_monitoring_report skips tables for unmapped variables", {
