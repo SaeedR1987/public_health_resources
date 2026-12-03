@@ -251,7 +251,9 @@ Builds flextables summarising data collection progress and stores them
 under the role name \code{"monitoring"} in \code{tables}:
 \itemize{
   \item \code{tables$monitoring$overall}: \code{summary},
-    \code{summary_by_date} and \code{summary_by_strata}.
+    \code{summary_by_date} and \code{summary_by_strata}, plus \code{flags}
+    (n and \% of rows flagged for each \code{flag_*} column; present
+    only when such columns exist).
   \item \code{tables$monitoring$enum_id}: the same three tables,
     disaggregated by enumerator (and, for the by-date and by-strata
     tables, additionally by date or stratum).
