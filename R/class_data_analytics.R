@@ -2599,8 +2599,10 @@ DataAnalytics <- R6::R6Class(
         plaus_results <- plaus_results[[set_role]]
       }
 
-      phrutils::phr_message(
-        private$..phr_txt(
+      private$..touch(
+        log = TRUE, touch = FALSE, display = FALSE,
+        name = origin,
+        message = private$..phr_txt(
           "Running {nrow(outputs_schema)} output(s) for {private$..dataset_name} ('{set_role}')..."
         ))
 
@@ -2799,9 +2801,11 @@ DataAnalytics <- R6::R6Class(
                 } else {
                   self$tables[[key]] <- result
                 }
-                phrutils::phr_message(private$..phr_txt(
-                  "Table '{key}' stored successfully."
-                ))
+                private$..touch(
+                  log = TRUE, touch = FALSE, display = FALSE,
+                  name = paste0(private$..dataset_name, "$run_outputs"),
+                  message = private$..phr_txt("Table '{key}' stored successfully.")
+                )
               } else if (
                 !is.null(output_type) &&
                 output_type == "visualization"
@@ -2826,9 +2830,11 @@ DataAnalytics <- R6::R6Class(
                 } else {
                   self$visualizations[[key]] <- result
                 }
-                phrutils::phr_message(private$..phr_txt(
-                  "Visualization '{key}' stored successfully."
-                ))
+                private$..touch(
+                  log = TRUE, touch = FALSE, display = FALSE,
+                  name = paste0(private$..dataset_name, "$run_outputs"),
+                  message = private$..phr_txt("Visualization '{key}' stored successfully.")
+                )
               } else {
                 phrutils::phr_warning(
                   message = private$..phr_txt(
@@ -2881,9 +2887,13 @@ DataAnalytics <- R6::R6Class(
                 unique_vals <- unique(source_df[[col_name]])
                 unique_vals <- unique_vals[!is.na(unique_vals)]
 
-                phrutils::phr_message(private$..phr_txt(
-                  "Calling {func_name} for output '{out_name}' across {length(unique_vals)} group(s) of '{var_label}'..."
-                ))
+                private$..touch(
+                  log = TRUE, touch = FALSE, display = FALSE,
+                  name = paste0(private$..dataset_name, "$run_outputs"),
+                  message = private$..phr_txt(
+                    "Calling {func_name} for output '{out_name}' across {length(unique_vals)} group(s) of '{var_label}'..."
+                  )
+                )
 
                 for (val in unique_vals) {
                   design_to_filter <- if (dataset_type == "survey_design") {
@@ -2942,9 +2952,11 @@ DataAnalytics <- R6::R6Class(
                 )
               }
             } else {
-              phrutils::phr_message(private$..phr_txt(
-                "Calling {func_name} for output '{out_name}'..."
-              ))
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$run_outputs"),
+                message = private$..phr_txt("Calling {func_name} for output '{out_name}'...")
+              )
               output_result <- do.call(output_function, func_args)
               store_result(output_result, label)
             }
@@ -3504,9 +3516,10 @@ DataAnalytics <- R6::R6Class(
       }
 
       if (is.null(cluster_col)) {
-        phrutils::phr_message(
-          origin,
-          private$..phr_txt("No cluster column found; using ids = 1 (simple random sample design).")
+        private$..touch(
+          log = TRUE, touch = FALSE, display = FALSE,
+          name = origin,
+          message = private$..phr_txt("No cluster column found; using ids = 1 (simple random sample design).")
         )
       }
 
@@ -3530,7 +3543,7 @@ DataAnalytics <- R6::R6Class(
       )
 
       if (!is.null(design)) {
-        phrutils::phr_message(origin, private$..phr_txt("Survey design created successfully."))
+        private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = private$..phr_txt("Survey design created successfully."))
       }
 
       return(design)
@@ -3772,9 +3785,10 @@ DataAnalytics <- R6::R6Class(
               )
             )
           } else {
-            phrutils::phr_message(
-              origin,
-              private$..phr_txt("All schema indicators found and added to data_analysis_plan.")
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = origin,
+              message = private$..phr_txt("All schema indicators found and added to data_analysis_plan.")
             )
           }
 
@@ -3989,9 +4003,10 @@ DataAnalytics <- R6::R6Class(
       value_map = NULL
     ) {
       origin <- "phr_calc_survey_from_plan"
-      phrutils::phr_message(
-        origin,
-        private$..phr_txt("Starting execution of data analysis plan...")
+      private$..touch(
+        log = TRUE, touch = FALSE, display = FALSE,
+        name = origin,
+        message = private$..phr_txt("Starting execution of data analysis plan...")
       )
 
       # --- Validation
@@ -4095,9 +4110,10 @@ DataAnalytics <- R6::R6Class(
           row$indicator_unit
         )
 
-        phrutils::phr_message(
-          origin,
-          paste0(
+        private$..touch(
+          log = TRUE, touch = FALSE, display = FALSE,
+          name = origin,
+          message = paste0(
             private$..phr_txt("Running ["),
             i,
             "/",
@@ -4250,9 +4266,10 @@ DataAnalytics <- R6::R6Class(
         # --- Handle disaggregated analysis
         if (!is.null(disagg) && disagg %in% names(design$variables)) {
           group_levels <- unique(na.omit(design$variables[[disagg]]))
-          phrutils::phr_message(
-            origin,
-            paste(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = origin,
+            message = paste(
               private$..phr_txt("Disaggregating by:"),
               disagg,
               "(",
@@ -4294,9 +4311,10 @@ DataAnalytics <- R6::R6Class(
         }
       )
 
-      phrutils::phr_message(
-        origin,
-        paste(private$..phr_txt("Completed"), nrow(analysis_plan), private$..phr_txt("indicators successfully."))
+      private$..touch(
+        log = TRUE, touch = FALSE, display = FALSE,
+        name = origin,
+        message = paste(private$..phr_txt("Completed"), nrow(analysis_plan), private$..phr_txt("indicators successfully."))
       )
       return(out)
     },
@@ -4654,9 +4672,10 @@ DataAnalytics <- R6::R6Class(
 
       status <- private$..classify_columns_for_dap(df, vm, dap)
 
-      phrutils::phr_message(
-        origin,
-        paste0(
+      private$..touch(
+        log = TRUE, touch = FALSE, display = FALSE,
+        name = origin,
+        message = paste0(
           private$..phr_txt("Field set '"),
           set_name,
           "': ",
@@ -4716,9 +4735,10 @@ DataAnalytics <- R6::R6Class(
       for (col in status$in_map_not_dap) {
         guess <- private$..guess_dap_calculation(df[[col]])
         if (is.null(guess)) {
-          phrutils::phr_message(
-            origin,
-            paste0(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = origin,
+            message = paste0(
               private$..phr_txt("Skipping column '"),
               col,
               private$..phr_txt("' (character with > 20 unique values; likely metadata or uuid).")
@@ -4738,9 +4758,10 @@ DataAnalytics <- R6::R6Class(
         }
         guess <- private$..guess_dap_calculation(df[[col]])
         if (is.null(guess)) {
-          phrutils::phr_message(
-            origin,
-            paste0(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = origin,
+            message = paste0(
               private$..phr_txt("Skipping column '"),
               col,
               private$..phr_txt("' (character with > 20 unique values; likely metadata or uuid).")
@@ -5327,9 +5348,10 @@ DataAnalytics <- R6::R6Class(
             multiplier = multiplier,
             indicator_unit = indicator_unit
           )
-          phrutils::phr_message(
-            origin,
-            paste(private$..phr_txt("Added indicator:"), indicator_name)
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = origin,
+            message = paste(private$..phr_txt("Added indicator:"), indicator_name)
           )
         },
         on_error = "warn",
@@ -5358,9 +5380,10 @@ DataAnalytics <- R6::R6Class(
             field = "..log_df",
             value = dap_df[dap_df$indicator_name != indicator_name, ]
           )
-          phrutils::phr_message(
-            origin,
-            paste(private$..phr_txt("Removed indicator:"), indicator_name)
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = origin,
+            message = paste(private$..phr_txt("Removed indicator:"), indicator_name)
           )
         },
         on_error = "warn",
@@ -5412,7 +5435,7 @@ DataAnalytics <- R6::R6Class(
       if (is.null(fpc_col) || !fpc_col %in% data_cols) fpc_col <- NULL
 
       if (is.null(cluster_col)) {
-        phrutils::phr_message(origin, private$..phr_txt("No cluster column found for linked dataset; using ids = 1 (simple random sample design)."))
+        private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = private$..phr_txt("No cluster column found for linked dataset; using ids = 1 (simple random sample design)."))
       }
 
       ids_sym    <- if (!is.null(cluster_col)) rlang::sym(cluster_col) else 1
@@ -5435,7 +5458,7 @@ DataAnalytics <- R6::R6Class(
       )
 
       if (!is.null(design)) {
-        phrutils::phr_message(origin, "Survey design created successfully for linked dataset.")
+        private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = "Survey design created successfully for linked dataset.")
       }
 
       design

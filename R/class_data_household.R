@@ -307,9 +307,13 @@ HouseholdData <- R6::R6Class(
               name = origin,
               message = private$..phr_txt("Skipped: no SamplingFrame available.")
             )
-            phrutils::phr_message(private$..phr_txt(
-              "No SamplingFrame available for {private$..dataset_name}. Skipping generate_weights."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$generate_weights"),
+              message = private$..phr_txt(
+                "No SamplingFrame available for {private$..dataset_name}. Skipping generate_weights."
+              )
+            )
             return(invisible(self))
           }
 
@@ -335,9 +339,11 @@ HouseholdData <- R6::R6Class(
               name = origin,
               message = private$..phr_txt("Skipped: SamplingFrame is empty.")
             )
-            phrutils::phr_message(private$..phr_txt(
-              "SamplingFrame is empty. Skipping generate_weights."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$generate_weights"),
+              message = private$..phr_txt("SamplingFrame is empty. Skipping generate_weights.")
+            )
             return(invisible(self))
           }
 
@@ -351,9 +357,13 @@ HouseholdData <- R6::R6Class(
               name = origin,
               message = private$..phr_txt("Skipped: no stratum role found in variable_map.")
             )
-            phrutils::phr_message(private$..phr_txt(
-              "No stratum role found in variable_map for {private$..dataset_name}. Skipping generate_weights."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$generate_weights"),
+              message = private$..phr_txt(
+                "No stratum role found in variable_map for {private$..dataset_name}. Skipping generate_weights."
+              )
+            )
             return(invisible(self))
           }
 
@@ -382,8 +392,10 @@ HouseholdData <- R6::R6Class(
               name = origin,
               message = private$..phr_txt("Skipped: stratum column '{stratum_col}' not found in {stage} data.")
             )
-            phrutils::phr_message(
-              private$..phr_txt(
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$generate_weights"),
+              message = private$..phr_txt(
                 "Stratum column '{stratum_col}' not found in {stage} data for {private$..dataset_name}. Skipping generate_weights."
               )
             )
@@ -454,15 +466,23 @@ HouseholdData <- R6::R6Class(
             existing_weight_col %in% names(df)
           ) {
             weight_col <- existing_weight_col
-            phrutils::phr_message(private$..phr_txt(
-              "Using existing weight column '{weight_col}' from variable_map."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$generate_weights"),
+              message = private$..phr_txt(
+                "Using existing weight column '{weight_col}' from variable_map."
+              )
+            )
           } else {
             weight_col <- "survey_weight"
             private$..variable_map[["weight"]] <- weight_col
-            phrutils::phr_message(private$..phr_txt(
-              "No existing weight column mapped. Writing weights to '{weight_col}' and updating variable_map."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$generate_weights"),
+              message = private$..phr_txt(
+                "No existing weight column mapped. Writing weights to '{weight_col}' and updating variable_map."
+              )
+            )
           }
 
           # 8. Add / overwrite weight column in the dataset
@@ -487,8 +507,10 @@ HouseholdData <- R6::R6Class(
             )
           )
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$generate_weights"),
+            message = private$..phr_txt(
               "Survey weights generated and added to '{weight_col}' column in {stage} data for {private$..dataset_name}."
             )
           )
@@ -671,9 +693,13 @@ HouseholdData <- R6::R6Class(
         }
       }
 
-      phrutils::phr_message(private$..phr_txt(
-        "Post-validation for {private$..dataset_name} complete."
-      ))
+      private$..touch(
+        log = TRUE, touch = FALSE, display = FALSE,
+        name = paste0(private$..dataset_name, "$..post_validate"),
+        message = private$..phr_txt(
+          "Post-validation for {private$..dataset_name} complete."
+        )
+      )
 
       # Return TRUE (good) or FALSE (warnings occurred)
       return(!had_issues)
@@ -724,15 +750,23 @@ HouseholdData <- R6::R6Class(
 
           # Check if any linked objects exist (using inherited linked_objects from Data class)
           if (length(private$..linked_objects) == 0) {
-            phrutils::phr_message(private$..phr_txt(
-              "No linked datasets found in {private$..dataset_name}."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$pre_standardize"),
+              message = private$..phr_txt(
+                "No linked datasets found in {private$..dataset_name}."
+              )
+            )
             return(invisible(NULL))
           }
 
-          phrutils::phr_message(private$..phr_txt(
-            "Processing {length(private$..linked_objects)} linked dataset(s) for {private$..dataset_name}..."
-          ))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$pre_standardize"),
+            message = private$..phr_txt(
+              "Processing {length(private$..linked_objects)} linked dataset(s) for {private$..dataset_name}..."
+            )
+          )
 
           # Iterate through linked objects
           for (link_name in names(private$..linked_objects)) {
@@ -765,23 +799,39 @@ HouseholdData <- R6::R6Class(
             # merged, otherwise the newly added columns are never picked up by
             # its variable_map or by indicator functions that depend on them
             # (e.g. add_persontime() needs date_survey and date_recall).
-            phrutils::phr_message(private$..phr_txt(
-              "Checking standardization status of linked dataset '{link_name}'..."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$pre_standardize"),
+              message = private$..phr_txt(
+                "Checking standardization status of linked dataset '{link_name}'..."
+              )
+            )
             if (!isTRUE(linked_obj$get(field = "..standardized"))) {
-              phrutils::phr_message(private$..phr_txt(
-                "Linked dataset '{link_name}' is not standardized. Running standardize()..."
-              ))
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$pre_standardize"),
+                message = private$..phr_txt(
+                  "Linked dataset '{link_name}' is not standardized. Running standardize()..."
+                )
+              )
               linked_obj$standardize(stage = stage)
             } else if (isTRUE(merged)) {
-              phrutils::phr_message(private$..phr_txt(
-                "Linked dataset '{link_name}' is already standardized but received merged household variables. Re-running standardize()..."
-              ))
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$pre_standardize"),
+                message = private$..phr_txt(
+                  "Linked dataset '{link_name}' is already standardized but received merged household variables. Re-running standardize()..."
+                )
+              )
               linked_obj$standardize(stage = stage)
             } else {
-              phrutils::phr_message(private$..phr_txt(
-                "Linked dataset '{link_name}' is already standardized."
-              ))
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$pre_standardize"),
+                message = private$..phr_txt(
+                  "Linked dataset '{link_name}' is already standardized."
+                )
+              )
             }
           }
 
@@ -799,9 +849,13 @@ HouseholdData <- R6::R6Class(
 
           hh_data <- hh_data_result$data
           hh_data_stage <- hh_data_result$stage
-          phrutils::phr_message(private$..phr_txt(
-            "Using household data from stage: {hh_data_stage}"
-          ))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$pre_standardize"),
+            message = private$..phr_txt(
+              "Using household data from stage: {hh_data_stage}"
+            )
+          )
 
           # Now aggregate data from linked datasets and add to household data
           hh_data_updated <- private$..aggregate_linked_data(
@@ -826,9 +880,13 @@ HouseholdData <- R6::R6Class(
             )
           )
 
-          phrutils::phr_message(private$..phr_txt(
-            "Pre-standardize processing complete for {private$..dataset_name}."
-          ))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$pre_standardize"),
+            message = private$..phr_txt(
+              "Pre-standardize processing complete for {private$..dataset_name}."
+            )
+          )
         },
         on_error = "warn",
         origin = paste0(private$..dataset_name, "$pre_standardize")
@@ -860,9 +918,13 @@ HouseholdData <- R6::R6Class(
             return(invisible(NULL))
           }
 
-          phrutils::phr_message(private$..phr_txt(
-            "Generating cleaning log for {length(private$..linked_objects)} linked dataset(s) in {private$..dataset_name}..."
-          ))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$generate_cleaning_log"),
+            message = private$..phr_txt(
+              "Generating cleaning log for {length(private$..linked_objects)} linked dataset(s) in {private$..dataset_name}..."
+            )
+          )
 
           n_linked_logged <- 0
 
@@ -880,9 +942,13 @@ HouseholdData <- R6::R6Class(
               next
             }
 
-            phrutils::phr_message(private$..phr_txt(
-              "Generating cleaning log for linked dataset '{link_name}'..."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$generate_cleaning_log"),
+              message = private$..phr_txt(
+                "Generating cleaning log for linked dataset '{link_name}'..."
+              )
+            )
             linked_obj$generate_cleaning_log(
               stage = stage,
               overwrite = overwrite
@@ -919,9 +985,13 @@ HouseholdData <- R6::R6Class(
             return(invisible(NULL))
           }
 
-          phrutils::phr_message(private$..phr_txt(
-            "Cleaning {length(private$..linked_objects)} linked dataset(s) in {private$..dataset_name}..."
-          ))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$clean"),
+            message = private$..phr_txt(
+              "Cleaning {length(private$..linked_objects)} linked dataset(s) in {private$..dataset_name}..."
+            )
+          )
 
           n_linked_cleaned <- 0
 
@@ -939,9 +1009,13 @@ HouseholdData <- R6::R6Class(
               next
             }
 
-            phrutils::phr_message(private$..phr_txt(
-              "Cleaning linked dataset '{link_name}'..."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$clean"),
+              message = private$..phr_txt(
+                "Cleaning linked dataset '{link_name}'..."
+              )
+            )
             linked_obj$clean()
             n_linked_cleaned <- n_linked_cleaned + 1
           }
@@ -1031,9 +1105,13 @@ HouseholdData <- R6::R6Class(
 
             linked_data <- linked_data_result$data
             linked_data_stage <- linked_data_result$stage
-            phrutils::phr_message(private$..phr_txt(
-              "Using linked dataset '{link_name}' from stage: {linked_data_stage}"
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+              message = private$..phr_txt(
+                "Using linked dataset '{link_name}' from stage: {linked_data_stage}"
+              )
+            )
 
             # Determine the household linkage column in the linked dataset
             # Try to find hh_uuid in variable_map first
@@ -1053,9 +1131,13 @@ HouseholdData <- R6::R6Class(
               next
             }
 
-            phrutils::phr_message(private$..phr_txt(
-              "Aggregating data from linked dataset '{link_name}'..."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+              message = private$..phr_txt(
+                "Aggregating data from linked dataset '{link_name}'..."
+              )
+            )
 
             # Aggregate based on dataset class
             # Check for specific subclasses first, then fall back to base classes
@@ -1119,9 +1201,13 @@ HouseholdData <- R6::R6Class(
                 linked_obj
               )
             } else {
-              phrutils::phr_message(private$..phr_txt(
-                "No specific aggregation defined for linked dataset '{link_name}' of class {class(linked_obj)[1]}."
-              ))
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+                message = private$..phr_txt(
+                  "No specific aggregation defined for linked dataset '{link_name}' of class {class(linked_obj)[1]}."
+                )
+              )
               agg_result <- hh_data # No aggregation, keep existing data
             }
 
@@ -1320,8 +1406,10 @@ HouseholdData <- R6::R6Class(
               ))
           }
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+            message = private$..phr_txt(
               "Added {ncol(agg_data) - 1} aggregated column(s) from deaths data"
             )
           )
@@ -1442,8 +1530,10 @@ HouseholdData <- R6::R6Class(
               ))
           }
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+            message = private$..phr_txt(
               "Added aggregated water container data: wash_container_total_liters, num_containers"
             )
           )
@@ -1656,8 +1746,10 @@ HouseholdData <- R6::R6Class(
               ))
           }
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+            message = private$..phr_txt(
               "Added {ncol(agg_data) - 1} aggregated column(s) from roster data"
             )
           )
@@ -1808,8 +1900,10 @@ HouseholdData <- R6::R6Class(
               ))
           }
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+            message = private$..phr_txt(
               "Added {ncol(agg_data) - 1} aggregated column(s) from nutrition data"
             )
           )
@@ -1893,8 +1987,10 @@ HouseholdData <- R6::R6Class(
               ))
           }
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+            message = private$..phr_txt(
               "Added {ncol(agg_data) - 1} aggregated column(s) from health data"
             )
           )
@@ -1979,8 +2075,10 @@ HouseholdData <- R6::R6Class(
               ))
           }
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..aggregate_linked_data"),
+            message = private$..phr_txt(
               "Added {ncol(agg_data) - 1} aggregated column(s) from women data"
             )
           )
@@ -2059,9 +2157,13 @@ HouseholdData <- R6::R6Class(
 
           linked_data <- linked_data_result$data
           linked_data_stage <- linked_data_result$stage
-          phrutils::phr_message(private$..phr_txt(
-            "Using linked dataset '{link_name}' data from stage: {linked_data_stage}"
-          ))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..merge_household_to_linked"),
+            message = private$..phr_txt(
+              "Using linked dataset '{link_name}' data from stage: {linked_data_stage}"
+            )
+          )
 
           # Get household data using fallback logic
           hh_data_result <- self$get_data_with_fallback(self, hh_stage)
@@ -2077,9 +2179,13 @@ HouseholdData <- R6::R6Class(
 
           hh_data <- hh_data_result$data
           hh_data_stage <- hh_data_result$stage
-          phrutils::phr_message(private$..phr_txt(
-            "Using household data from stage: {hh_data_stage}"
-          ))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..merge_household_to_linked"),
+            message = private$..phr_txt(
+              "Using household data from stage: {hh_data_stage}"
+            )
+          )
 
           # Get household UUID column
           hh_uuid_col <- private$..uuid
@@ -2158,15 +2264,23 @@ HouseholdData <- R6::R6Class(
           }
 
           if (length(vars_to_merge) == 0) {
-            phrutils::phr_message(private$..phr_txt(
-              "No household variables found to merge to linked dataset '{link_name}'."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$..merge_household_to_linked"),
+              message = private$..phr_txt(
+                "No household variables found to merge to linked dataset '{link_name}'."
+              )
+            )
             return(invisible(NULL))
           }
 
-          phrutils::phr_message(private$..phr_txt(
-            "Merging {length(vars_to_merge)} household variable(s) to linked dataset '{link_name}'..."
-          ))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..merge_household_to_linked"),
+            message = private$..phr_txt(
+              "Merging {length(vars_to_merge)} household variable(s) to linked dataset '{link_name}'..."
+            )
+          )
 
           # Build the merge table keyed on the household UUID. Columns are named
           # after the canonical role (not the household column name) so that the
@@ -2219,10 +2333,13 @@ HouseholdData <- R6::R6Class(
             # columns before joining (household values take precedence)
             existing_vars <- intersect(names(vars_to_merge), names(stage_data))
             if (length(existing_vars) > 0) {
-              phrutils::phr_message(
-                private$..phr_txt(
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$..merge_household_to_linked"),
+                message = private$..phr_txt(
                   "The following variables already exist in linked dataset '{link_name}' ({stage_name}) and will be overwritten: {paste(existing_vars, collapse=', ')}"
-                )
+                ),
+                level = "warning"
               )
               stage_data <- stage_data[,
                 !(names(stage_data) %in% existing_vars),
@@ -2263,8 +2380,10 @@ HouseholdData <- R6::R6Class(
             )
           }
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..merge_household_to_linked"),
+            message = private$..phr_txt(
               "Successfully merged {length(vars_to_merge)} household variable(s) to linked dataset '{link_name}' (stages: {paste(merged_stages, collapse=', ')})."
             )
           )

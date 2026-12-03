@@ -239,9 +239,13 @@ IndividualData <- R6::R6Class(
         if (!is.null(hh_uuid_col) && hh_uuid_col %in% names(df)) {
           dup_hh <- df[[hh_uuid_col]][duplicated(df[[hh_uuid_col]])]
           if (length(dup_hh) > 0) {
-            phrutils::phr_message(nm, private$..phr_txt(
-              "Duplicate household linkages detected (expected for multi-member households)."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(nm, "$..post_validate"),
+              message = private$..phr_txt(
+                "Duplicate household linkages detected (expected for multi-member households)."
+              )
+            )
           }
         }
 
@@ -256,10 +260,12 @@ IndividualData <- R6::R6Class(
 
         # Optional link integrity check
         if (!is.null(private$..household_link)) {
-          phrutils::phr_message(private$..phr_txt("Validating linked HouseholdData (placeholder)."))
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(nm, "$..post_validate"),
+            message = private$..phr_txt("Validating linked HouseholdData (placeholder).")
+          )
         }
-
-        phrutils::phr_message(private$..phr_txt("Post-validation for {nm} complete."))
 
         private$..touch(
           log = TRUE, touch = FALSE, display = FALSE,

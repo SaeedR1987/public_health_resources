@@ -685,7 +685,11 @@ Data <- R6::R6Class(
           result <- phrutils::phr_try_step(
             {
 
-              phrutils::phr_message(private$..phr_txt("Standardizing {private$..dataset_name}..."))
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$standardize$start"),
+                message = private$..phr_txt("Standardizing {private$..dataset_name}...")
+              )
               data_copy <- private$..raw_data
               sch <- private$..variable_schema %||% data.frame()
               # reset other-columns tracker
@@ -851,8 +855,10 @@ Data <- R6::R6Class(
               working_data <- data_copy
 
               if (nrow(private$..indicator_schema) > 0) {
-                phrutils::phr_message(
-                  private$..phr_txt(
+                private$..touch(
+                  log = TRUE, touch = FALSE, display = FALSE,
+                  name = paste0(private$..dataset_name, "$standardize$indicators"),
+                  message = private$..phr_txt(
                     "Processing {nrow(private$..indicator_schema)} indicator(s) from indicator schema..."
                   )
                 )
@@ -890,8 +896,6 @@ Data <- R6::R6Class(
           # Update data_copy with result from step
           data_copy <- result
 
-          phrutils::phr_message(paste0("0 rows ..standardized data: ", nrow(data_copy)))
-
           # Step 11: Generate cluster_id_numeric from cluster_id, if mapped
           result <- phrutils::phr_try_step(
             {
@@ -913,8 +917,6 @@ Data <- R6::R6Class(
             return(result)
           }
 
-          phrutils::phr_message(paste0("0.1 rows ..standardized data: ", nrow(data_copy)))
-
           # Update data_copy with result from step
           data_copy <- result
 
@@ -924,17 +926,16 @@ Data <- R6::R6Class(
           result <- phrutils::phr_try_step(
             {
 
-              phrutils::phr_message(paste0("1 rows ..standardized data: ", nrow(data_copy)))
-
               self$set(field = "..standardized_data", value = data_copy)
 
-              phrutils::phr_message(paste0("2 rows ..standardized data: ", nrow(data_copy)))
-              phrutils::phr_message(paste0("3 rows ..standardized data: ", nrow(self$get(field = "..standardized_data"))))
-
               private$..standardized <- TRUE
-              phrutils::phr_message(private$..phr_txt(
-                "{private$..dataset_name} standardization complete."
-              ))
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$standardize$complete"),
+                message = private$..phr_txt(
+                  "{private$..dataset_name} standardization complete."
+                )
+              )
 
             },
             step = private$..phr_txt("Set ..standardized data"),
@@ -959,9 +960,13 @@ Data <- R6::R6Class(
                 !is.null(private$..standardized_data) &&
                 !is.null(private$..variable_schema)
               ) {
-                phrutils::phr_message(private$..phr_txt(
-                  "Running quality checks on {private$..dataset_name}..."
-                ))
+                private$..touch(
+                  log = TRUE, touch = FALSE, display = FALSE,
+                  name = paste0(private$..dataset_name, "$standardize$quality_checks"),
+                  message = private$..phr_txt(
+                    "Running quality checks on {private$..dataset_name}..."
+                  )
+                )
                 private$..standardize_run_quality_checks(stage = "standardized")
               }
 
@@ -1185,12 +1190,6 @@ Data <- R6::R6Class(
               entries_added <- res$entries_added
               deletions_added <- res$deletions_added
             }
-
-            phrutils::phr_message(
-              private$..phr_txt(
-                "Generated {entries_added} cleaning log entries and {deletions_added} deletion log entries from quality flags."
-              )
-            )
 
             private$..touch(
               log = TRUE, touch = FALSE, display = FALSE,
@@ -3306,8 +3305,10 @@ Data <- R6::R6Class(
                 }
               }
 
-              phrutils::phr_message(
-                private$..phr_txt(
+              private$..touch(
+                log = TRUE, touch = FALSE, display = FALSE,
+                name = paste0(private$..dataset_name, "$standardize$other_columns"),
+                message = private$..phr_txt(
                   "Tracked {length(sm_result$other_related_columns)} select_multiple column(s) with 'other' responses."
                 )
               )
@@ -3510,8 +3511,10 @@ Data <- R6::R6Class(
               )
             }
 
-            phrutils::phr_message(
-              private$..phr_txt(
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$standardize$schema_other_columns"),
+              message = private$..phr_txt(
                 "Added {nrow(schema_other_rows)} schema-identified 'other' columns."
               )
             )
@@ -3647,12 +3650,6 @@ Data <- R6::R6Class(
 
       # Call indicator function
 
-      phrutils::phr_message(
-        private$..phr_txt(
-          "Calling {func_name} for indicator '{ind_name}'..."
-        )
-      )
-
       private$..touch(
         log = TRUE, touch = FALSE, display = FALSE,
         name = paste0(private$..dataset_name, "$standardize$indicator$", ind_name),
@@ -3687,10 +3684,10 @@ Data <- R6::R6Class(
 
         working_data <- ind_result
 
-        phrutils::phr_message(
-          private$..phr_txt(
-            "Indicator '{ind_name}' computed successfully."
-          )
+        private$..touch(
+          log = TRUE, touch = FALSE, display = FALSE,
+          name = paste0(private$..dataset_name, "$standardize$indicator$", ind_name),
+          message = private$..phr_txt("Indicator '{ind_name}' computed successfully.")
         )
 
         # Refresh mappings after indicator creation
@@ -4205,8 +4202,10 @@ Data <- R6::R6Class(
           value = "cluster_id_numeric"
         )
 
-        phrutils::phr_message(
-          private$..phr_txt(
+        private$..touch(
+          log = TRUE, touch = FALSE, display = FALSE,
+          name = paste0(private$..dataset_name, "$standardize$cluster_id_numeric"),
+          message = private$..phr_txt(
             "Created cluster_id_numeric with {length(unique_clusters)} unique cluster(s)."
           )
         )
@@ -4458,10 +4457,13 @@ Data <- R6::R6Class(
 
                         # Skip this dependency if any required variables are missing
                         if (length(missing_vars) > 0) {
-                          phrutils::phr_message(
-                            private$..phr_txt(
+                          private$..touch(
+                            log = TRUE, touch = FALSE, display = FALSE,
+                            name = paste0(private$..dataset_name, "$..standardize_run_quality_checks"),
+                            message = private$..phr_txt(
                               "Skipping dependency '{flag_name}': required variable(s) not present in dataset: {paste(missing_vars, collapse=', ')}"
-                            )
+                            ),
+                            level = "warning"
                           )
                           skip_dependency <- TRUE
                         }
@@ -4650,11 +4652,8 @@ Data <- R6::R6Class(
               name = paste0(private$..dataset_name, "$..standardize_run_quality_checks"),
               message = private$..phr_txt("Data quality check complete. 0 flag type(s) generated.")
             )
-            phrutils::phr_message(
-              private$..dataset_name,
-              "No data quality issues detected."
-            )
             private$..data_quality_flags <- NULL
+            return(invisible(NULL))
             return(invisible(NULL))
           }
 
@@ -4690,8 +4689,10 @@ Data <- R6::R6Class(
                   std <- dplyr::left_join(std, flag_df, by = join_col)
                   self$set(field = "..standardized_data", value = std)
 
-                  phrutils::phr_message(
-                    private$..phr_txt(
+                  private$..touch(
+                    log = TRUE, touch = FALSE, display = FALSE,
+                    name = paste0(private$..dataset_name, "$..standardize_run_quality_checks"),
+                    message = private$..phr_txt(
                       "Appended {ncol(flag_df)-1} data quality flag columns onto standardized dataset."
                     )
                   )
@@ -4710,8 +4711,10 @@ Data <- R6::R6Class(
             )
           )
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$..standardize_run_quality_checks"),
+            message = private$..phr_txt(
               "Data quality check complete. {ncol(flag_df)-1} flag types generated."
             )
           )
@@ -5406,18 +5409,24 @@ Data <- R6::R6Class(
       }
 
       if (length(skipped_self_ref) > 0) {
-        phrutils::phr_message(
-          private$..phr_txt(
+        private$..touch(
+          log = TRUE, touch = FALSE, display = FALSE,
+          name = paste0(private$..dataset_name, "$generate_cleaning_log"),
+          message = private$..phr_txt(
             "Skipping self-referential cleaning log variable(s) for flag '{col}': {paste(skipped_self_ref, collapse=', ')}."
-          )
+          ),
+          level = "warning"
         )
       }
 
       if (length(skipped_missing_cols) > 0) {
-        phrutils::phr_message(
-          private$..phr_txt(
+        private$..touch(
+          log = TRUE, touch = FALSE, display = FALSE,
+          name = paste0(private$..dataset_name, "$generate_cleaning_log"),
+          message = private$..phr_txt(
             "Skipping cleaning log variable(s) for flag '{col}' not found in dataset at stage '{stage}': {paste(skipped_missing_cols, collapse=', ')}."
-          )
+          ),
+          level = "warning"
         )
       }
 
@@ -5645,8 +5654,10 @@ Data <- R6::R6Class(
         }
 
         if (other_entries_added > 0) {
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$generate_cleaning_log$other_columns"),
+            message = private$..phr_txt(
               "Generated {other_entries_added} cleaning log entries from 'other' columns."
             )
           )
@@ -5770,8 +5781,10 @@ Data <- R6::R6Class(
 
         if (unique_deletions_added > 0) {
 
-          phrutils::phr_message(
-            private$..phr_txt(
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = paste0(private$..dataset_name, "$generate_cleaning_log$unique_variables"),
+            message = private$..phr_txt(
               "Generated {unique_deletions_added} deletion log entries from unique variable constraint checks."
             )
           )
@@ -5825,8 +5838,10 @@ Data <- R6::R6Class(
         )
       }
 
-      phrutils::phr_message(
-        private$..phr_txt(
+      private$..touch(
+        log = TRUE, touch = FALSE, display = FALSE,
+        name = paste0(private$..dataset_name, "$clean$start"),
+        message = private$..phr_txt(
           "Starting cleaning for {private$..dataset_name}..."
         )
       )
@@ -6531,9 +6546,13 @@ Data <- R6::R6Class(
       private$..phr_try(
         {
           if (length(private$..linked_objects) == 0) {
-            phrutils::phr_message(private$..phr_txt(
-              "No linked objects to validate for {private$..dataset_name}."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$validate_links"),
+              message = private$..phr_txt(
+                "No linked objects to validate for {private$..dataset_name}."
+              )
+            )
             return(invisible(TRUE))
           }
 
@@ -6582,9 +6601,13 @@ Data <- R6::R6Class(
                 "Validated {length(private$..linked_objects)} link(s); no missing foreign keys."
               )
             )
-            phrutils::phr_message(private$..phr_txt(
-              "All links validated successfully for {private$..dataset_name}."
-            ))
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$validate_links"),
+              message = private$..phr_txt(
+                "All links validated successfully for {private$..dataset_name}."
+              )
+            )
             return(invisible(TRUE))
           }
 
@@ -6632,8 +6655,10 @@ Data <- R6::R6Class(
 
           # Early exit if no schema is defined
           if (is.null(sch) || nrow(sch) == 0) {
-            phrutils::phr_message(
-              private$..phr_txt(
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$map_schema_vars"),
+              message = private$..phr_txt(
                 "No variable schema defined for {private$..dataset_name}; skipping auto-mapping."
               )
             )
@@ -6787,8 +6812,10 @@ Data <- R6::R6Class(
             )
           )
           if (vars_mapped > 0 || vals_mapped > 0) {
-            phrutils::phr_message(
-              private$..phr_txt(
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$map_schema_vars"),
+              message = private$..phr_txt(
                 "Auto-mapped {vars_mapped} variable(s) and {vals_mapped} value set(s) for {private$..dataset_name}."
               )
             )
@@ -7234,8 +7261,10 @@ Data <- R6::R6Class(
           }
 
           if (vars_labelled > 0 || vals_labelled > 0) {
-            phrutils::phr_message(
-              private$..phr_txt(
+            private$..touch(
+              log = TRUE, touch = FALSE, display = FALSE,
+              name = paste0(private$..dataset_name, "$map_schema_labels"),
+              message = private$..phr_txt(
                 "Labelled {vars_labelled} variable(s) and {vals_labelled} value set(s) for {private$..dataset_name} ({language})."
               )
             )

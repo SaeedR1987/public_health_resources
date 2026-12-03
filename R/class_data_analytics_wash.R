@@ -402,7 +402,7 @@ WASHDataAnalytics <- R6::R6Class(
             data_analysis_plan = "..data_analysis_plan_water_container"
           )
         } else {
-          phrutils::phr_message(origin, private$..phr_txt("Linked water container data present but data_analysis_plan_water_container is empty. Skipping water container analysis."))
+          private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = private$..phr_txt("Linked water container data present but data_analysis_plan_water_container is empty. Skipping water container analysis."))
         }
       }
 
@@ -442,7 +442,7 @@ WASHDataAnalytics <- R6::R6Class(
             value_label = "..linked_containers_value_label"
           )
         } else {
-          phrutils::phr_message(origin, "Linked water container data present but outputs_schema_water_container is empty. Skipping water container outputs.")
+          private$..touch(log = TRUE, touch = FALSE, display = FALSE, name = origin, message = "Linked water container data present but outputs_schema_water_container is empty. Skipping water container outputs.")
         }
       }
       sets
