@@ -753,7 +753,7 @@ Asset <- R6::R6Class(
 
     # @description Wrap every public method of this object in
     #   \code{..with_logging()}, so that any error or warning raised by a
-    #   public method (including bare \code{phr_error()}, \code{phr_assert()}
+    #   public method (including bare \code{phrutils::phr_error()}, \code{phr_assert()}
     #   and base conditions raised outside \code{phr_try} blocks) is recorded
     #   in the change log. Lifecycle methods (\code{initialize},
     #   \code{clone}, \code{finalize}, \code{print}) and active bindings are

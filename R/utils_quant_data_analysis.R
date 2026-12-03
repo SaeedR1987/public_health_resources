@@ -61,9 +61,9 @@ phr_calc_survey_from_plan <- function(design,
 
   # --- Validation
   phrutils::phr_try({
-    if (is.null(design)) phr_error(origin, "Survey design object is NULL.")
+    if (is.null(design)) phrutils::phr_error(origin, "Survey design object is NULL.")
     if (!inherits(analysis_plan, "data.frame")) {
-      phr_error(origin, "analysis_plan must be a data.frame or tibble.")
+      phrutils::phr_error(origin, "analysis_plan must be a data.frame or tibble.")
     }
 
     required_cols <- c(
@@ -72,7 +72,7 @@ phr_calc_survey_from_plan <- function(design,
     )
     missing_cols <- setdiff(required_cols, names(analysis_plan))
     if (length(missing_cols) > 0) {
-      phr_error(origin, paste("Analysis plan missing columns:", paste(missing_cols, collapse = ", ")))
+      phrutils::phr_error(origin, paste("Analysis plan missing columns:", paste(missing_cols, collapse = ", ")))
     }
   },
   on_error = "abort",

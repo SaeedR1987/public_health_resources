@@ -148,7 +148,7 @@ calculate_sample_size_general <- function(
       n <- n0
     }
   } else {
-    phr_error("Invalid design type. Must be 'simple_random' or 'cluster'.")
+    phrutils::phr_error("Invalid design type. Must be 'simple_random' or 'cluster'.")
   }
 
   # Adjust for non-response
@@ -224,7 +224,7 @@ calculate_sample_size_individual <- function(
 
   # --- Range checks ---
   if (missing(average_household_size)) {
-    phr_error(
+    phrutils::phr_error(
       "average_household_size must be provided and positive.",
       origin = origin
     )
@@ -368,7 +368,7 @@ calculate_sample_size_rate <- function(
     origin = origin
   )
   if (missing(average_household_size)) {
-    phr_error(
+    phrutils::phr_error(
       "average_household_size must be provided and positive.",
       origin = origin
     )
@@ -456,7 +456,7 @@ calculate_sample_size_rate <- function(
 
     effective_design_effect <- design_effect
   } else {
-    phr_error("Invalid design type. Must be 'simple_random' or 'cluster'.")
+    phrutils::phr_error("Invalid design type. Must be 'simple_random' or 'cluster'.")
   }
 
   # Round individuals up before deriving secondary quantities

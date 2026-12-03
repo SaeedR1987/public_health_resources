@@ -217,7 +217,7 @@ SurveyProtocol <- R6::R6Class(
               "missing_inclusion"
             )]
             if (length(hard_issues) > 0) {
-              phr_error(
+              phrutils::phr_error(
                 message = private$..phr_txt(
                   "Sampling frame validation failed: {paste(names(hard_issues), unlist(hard_issues), sep=': ', collapse='; ')}"
                 ),
