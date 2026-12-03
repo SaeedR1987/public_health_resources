@@ -4705,7 +4705,7 @@ DataAnalytics <- R6::R6Class(
         return(invisible(NULL))
       }
 
-      df <- self[[set$data]]
+      df <- self$get(field = set$data)
       if (is.null(df) || !is.data.frame(df) || ncol(df) == 0) {
         phrutils::phr_warning(
           origin,
@@ -4720,12 +4720,12 @@ DataAnalytics <- R6::R6Class(
         return(invisible(NULL))
       }
 
-      vm <- self[[set$variable_map]] %||% list()
+      vm <- self$get(field = set$variable_map) %||% list()
 
-      if (is.null(self[[set$data_analysis_plan]])) {
-        self[[set$data_analysis_plan]] <- QuantDataAnalysisPlanLog$new()
+      if (is.null(self$get(field = set$data_analysis_plan))) {
+        self$set(field = set$data_analysis_plan, value = QuantDataAnalysisPlanLog$new())
       }
-      dap <- self[[set$data_analysis_plan]]
+      dap <- self$get(field = set$data_analysis_plan)
 
       status <- private$..classify_columns_for_dap(df, vm, dap)
 
@@ -4830,7 +4830,7 @@ DataAnalytics <- R6::R6Class(
         add_with_stratum(col, guess, col)
       }
 
-      self[[set$variable_map]] <- vm
+      self$set(field = set$variable_map, value = vm)
 
       private$..touch(
         log = TRUE,
