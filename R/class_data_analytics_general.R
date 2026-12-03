@@ -63,6 +63,8 @@ GeneralDataAnalytics <- R6::R6Class(
         value_label = value_label
       )
 
+      self$add_all_to_dap()
+
       private$..touch(
         log = TRUE,
         touch = FALSE,

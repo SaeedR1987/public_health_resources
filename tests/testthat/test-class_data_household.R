@@ -1439,38 +1439,7 @@ test_that("clean and generate_cleaning_log skip non-Data linked objects graceful
 
 # generate_weights ####
 
-test_that("generate_weights skips when no SamplingFrame is available", {
-  hh <- suppressWarnings(suppressMessages(
-    HouseholdData$new(
-      data = tibble::tibble(
-        uuid = c("1", "2"),
-        consent = "yes",
-        interview_date = Sys.Date(),
-        enumerator_id = "E1",
-        stratum = c("A", "B")
-      ),
-      variable_map = list(stratum = "stratum")
-    )
-  ))
-
-  # No sampling_frame set, no argument provided — should skip silently
-  suppressMessages(expect_message(
-    suppressWarnings(hh$generate_weights()),
-    regexp = "No SamplingFrame available"
-  ))
-})
-
-test_that("generate_weights skips when stratum not mapped in variable_map", {
-  sf_df <- tibble::tibble(
-    stratum = c("A", "B"),
-    psu = c("PSU1", "PSU2"),
-    population_size = c(1000, 2000),
-    inclusion = c(TRUE, TRUE),
-    sampled_psu = NA_character_,
-    allocated_sample = NA_real_
-  )
-  suppressMessages(sf <- SamplingFrame$new(log_df = sf_df))
-
+test_that("generate_weights errors when target_col is missing and stratum is not mapped", {
   hh <- suppressMessages(suppressWarnings(
     HouseholdData$new(
       data = tibble::tibble(
@@ -1480,30 +1449,45 @@ test_that("generate_weights skips when stratum not mapped in variable_map", {
         enumerator_id = "E1",
         strataz = c("A", "B")
       )
-      # no stratum mapped in variable_map
     )
   ))
 
-  suppressWarnings(suppressMessages(expect_message(
-    hh$generate_weights(
-      sampling_frame = sf,
-      stage = "raw"
-    ),
-    regexp = "No stratum role"
-  )))
+  suppressMessages(expect_error(
+    hh$generate_weights(values = c("A", "B"), population = c(10, 20), stage = "raw"),
+    regexp = "target_col"
+  ))
+})
+
+test_that("generate_weights validates inputs and group values against target_col", {
+  hh <- suppressMessages(suppressWarnings(
+    HouseholdData$new(
+      data = tibble::tibble(
+        uuid = c("1", "2"),
+        consent = "yes",
+        interview_date = Sys.Date(),
+        enumerator_id = "E1",
+        stratum = c("A", "B")
+      )
+    )
+  ))
+
+  suppressMessages({
+    expect_error(
+      hh$generate_weights(values = c("A", "B"), population = 10, target_col = "stratum", stage = "raw"),
+      regexp = "same length"
+    )
+    expect_error(
+      hh$generate_weights(values = c("A", "C"), population = c(10, 20), target_col = "stratum", stage = "raw"),
+      regexp = "not found in column 'stratum': C"
+    )
+    expect_error(
+      hh$generate_weights(values = "A", population = 10, target_col = "nope", stage = "raw"),
+      regexp = "not found"
+    )
+  })
 })
 
 test_that("generate_weights computes correct weights and writes to 'survey_weight' when no weight mapped", {
-  sf_df <- tibble::tibble(
-    stratum = c("Urban", "Rural"),
-    psu = c("PSU1", "PSU2"),
-    population_size = c(1000, 3000),
-    inclusion = c(TRUE, TRUE),
-    sampled_psu = NA_character_,
-    allocated_sample = NA_real_
-  )
-  suppressMessages(sf <- SamplingFrame$new(log_df = sf_df))
-
   hh <- suppressMessages(suppressWarnings(
     HouseholdData$new(
       data = tibble::tibble(
@@ -1512,37 +1496,27 @@ test_that("generate_weights computes correct weights and writes to 'survey_weigh
         interview_date = Sys.Date(),
         enumerator_id = "E1",
         stratum = c("Urban", "Urban", "Rural", "Rural")
-      ),
-      variable_map = list(stratum = "stratum")
+      )
     )
   ))
 
   suppressMessages(suppressWarnings(
-    hh$generate_weights(sampling_frame = sf, stage = "raw")
+    hh$generate_weights(
+      values = c("Urban", "Rural"),
+      population = c(1000, 3000),
+      target_col = "stratum",
+      stage = "raw"
+    )
   ))
 
-  df <- suppressMessages(suppressWarnings(hh$raw_data))
+  df <- suppressMessages(suppressWarnings(hh$get_data("raw")))
   expect_true("survey_weight" %in% names(df))
-  # N=4000, n=4
-  # Urban: (1000/4000) / (2/4) = 0.25 / 0.5 = 0.5
   expect_equal(df$survey_weight[df$stratum == "Urban"], c(0.5, 0.5))
-  # Rural: (3000/4000) / (2/4) = 0.75 / 0.5 = 1.5
   expect_equal(df$survey_weight[df$stratum == "Rural"], c(1.5, 1.5))
-  # variable_map should be updated
-  expect_equal(hh$get(field = ".variable_map")$weight, "survey_weight")
+  expect_equal(hh$get(field = "..variable_map")$weight, "survey_weight")
 })
 
-test_that("generate_weights uses existing mapped weight column when available", {
-  sf_df <- tibble::tibble(
-    stratum = c("Urban", "Rural"),
-    psu = c("PSU1", "PSU2"),
-    population_size = c(800, 2000),
-    inclusion = c(TRUE, TRUE),
-    sampled_psu = NA_character_,
-    allocated_sample = NA_real_
-  )
-  suppressMessages(sf <- SamplingFrame$new(log_df = sf_df))
-
+test_that("generate_weights uses existing mapped weight column and an explicit target_col", {
   hh <- suppressMessages(suppressWarnings(
     HouseholdData$new(
       data = tibble::tibble(
@@ -1550,39 +1524,29 @@ test_that("generate_weights uses existing mapped weight column when available", 
         consent = "yes",
         interview_date = Sys.Date(),
         enumerator_id = "E1",
-        stratum = c("Urban", "Rural", "Rural"),
-        wt = c(1, 1, 1) # pre-existing weight column
-      ),
-      variable_map = list(stratum = "stratum", weight = "wt")
+        residency = c("Urban", "Rural", "Rural"),
+        wt = c(1, 1, 1)
+      )
     )
   ))
 
   suppressMessages(suppressWarnings(
-    hh$generate_weights(sampling_frame = sf, stage = "raw")
+    hh$generate_weights(
+      values = c("Urban", "Rural"),
+      population = c(800, 2000),
+      target_col = "residency",
+      stage = "raw"
+    )
   ))
 
-  df <- suppressMessages(suppressWarnings(hh$raw_data))
-  # Should have written into 'wt', not created 'survey_weight'
+  df <- suppressMessages(suppressWarnings(hh$get_data("raw")))
   expect_false("survey_weight" %in% names(df))
-  expect_equal(hh$get(field = ".variable_map")$weight, "wt")
-  # N=2800, n=3
-  # Urban: (800/2800) / (1/3) = (2/7) / (1/3) = 6/7
-  expect_equal(df$wt[df$stratum == "Urban"], 6 / 7)
-  # Rural: (2000/2800) / (2/3) = (5/7) / (2/3) = 15/14
-  expect_equal(df$wt[df$stratum == "Rural"], c(15 / 14, 15 / 14))
+  expect_equal(hh$get(field = "..variable_map")$weight, "wt")
+  expect_equal(df$wt[df$residency == "Urban"], 6 / 7)
+  expect_equal(df$wt[df$residency == "Rural"], c(15 / 14, 15 / 14))
 })
 
-test_that("generate_weights produces NA and warns for strata not in SamplingFrame", {
-  sf_df <- tibble::tibble(
-    stratum = "Urban",
-    psu = "PSU1",
-    population_size = 500,
-    inclusion = TRUE,
-    sampled_psu = NA_character_,
-    allocated_sample = NA_real_
-  )
-  suppressMessages(sf <- SamplingFrame$new(log_df = sf_df))
-
+test_that("generate_weights gives NA and warns for data groups not in values", {
   hh <- suppressMessages(suppressWarnings(
     HouseholdData$new(
       data = tibble::tibble(
@@ -1590,61 +1554,24 @@ test_that("generate_weights produces NA and warns for strata not in SamplingFram
         consent = "yes",
         interview_date = Sys.Date(),
         enumerator_id = "E1",
-        stratum = c("Urban", "Rural") # Rural not in SamplingFrame
-      ),
-      variable_map = list(stratum = "stratum")
+        stratum = c("Urban", "Rural")
+      )
     )
   ))
 
   suppressWarnings(expect_warning(
     suppressMessages(hh$generate_weights(
-      sampling_frame = sf,
+      values = "Urban",
+      population = 500,
+      target_col = "stratum",
       stage = "raw"
     )),
     regexp = "Rural"
   ))
 
-  df <- suppressMessages(suppressWarnings(hh$raw_data))
-  # Urban: N=500 (only stratum), N_s=500, n=2 valid rows, n_s=1 -> (500/500)/(1/2) = 2
-  expect_equal(df$survey_weight[df$stratum == "Urban"], 2)
+  df <- suppressMessages(suppressWarnings(hh$get_data("raw")))
+  expect_equal(df$survey_weight[df$stratum == "Urban"], 1)
   expect_true(is.na(df$survey_weight[df$stratum == "Rural"]))
-})
-
-test_that("generate_weights is called automatically inside pre_standardize when sampling_frame is set", {
-  sf_df <- tibble::tibble(
-    stratum = c("A", "B"),
-    psu = c("PSU1", "PSU2"),
-    population_size = c(600, 900),
-    inclusion = c(TRUE, TRUE),
-    sampled_psu = NA_character_,
-    allocated_sample = NA_real_
-  )
-  suppressMessages(sf <- SamplingFrame$new(log_df = sf_df))
-
-  hh <- suppressMessages(suppressWarnings(
-    HouseholdData$new(
-      data = tibble::tibble(
-        uuid = c("h1", "h2", "h3"),
-        consent = "yes",
-        interview_date = Sys.Date(),
-        enumerator_id = "E1",
-        stratum = c("A", "B", "B")
-      ),
-      variable_map = list(stratum = "stratum")
-    )
-  ))
-
-  hh$sampling_frame <- sf
-
-  suppressMessages(suppressWarnings(hh$standardize()))
-
-  df <- suppressMessages(suppressWarnings(hh$standardized_data))
-  expect_true("survey_weight" %in% names(df))
-  # N=1500, n=3
-  # A: (600/1500) / (1/3) = 0.4 / (1/3) = 1.2
-  expect_equal(df$survey_weight[df$stratum == "A"], 1.2)
-  # B: (900/1500) / (2/3) = 0.6 / (2/3) = 0.9
-  expect_equal(df$survey_weight[df$stratum == "B"], c(0.9, 0.9))
 })
 
 # ..merge_household_vars_to_linked ####

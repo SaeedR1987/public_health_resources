@@ -30,18 +30,15 @@
 #' * `health`: HealthIndividualData - health assessments
 #'
 #' When `standardize()` is called, the `pre_standardize()` hook will:
-#' 1. Generate survey weights via `generate_weights()` when a `SamplingFrame` is
-#'    stored in `private$..sampling_frame` and a stratum role is mapped in `variable_map`
-#'    (skipped silently if either is unavailable).
-#' 2. Merge household-level variables to all linked datasets (if available):
+#' 1. Merge household-level variables to all linked datasets (if available):
 #'    `enum_id`, `device_id`, `date_survey`, `date_recall`, `weight`, `stratum`,
 #'    `cluster_id`, `site`, `admin1`, `admin2`, `admin3`, `admin4`. Columns are
 #'    added to the linked dataset under their canonical role names and registered
 #'    in the linked object's `variable_map`; existing variables with those names
 #'    are overwritten with household values.
-#' 3. Standardize the linked datasets, re-standardizing any that were already
+#' 2. Standardize the linked datasets, re-standardizing any that were already
 #'    standardized when household variables were merged into them
-#' 4. Aggregate data from linked datasets and add columns to household data with
+#' 3. Aggregate data from linked datasets and add columns to household data with
 #'    a naming convention like `linked_<name>_<column>` to show the source
 #'
 #' **Supported aggregations:**
@@ -58,12 +55,11 @@
 #' * HealthIndividualData: Counts total number of people recorded (rows)
 #' * WomanIndividualData: Counts women aged 15-49 years based on age
 #'
+#' Survey weights are added on demand via `generate_weights(values, population, target_col)`.
 #' Utility methods such as `summarize_weights()` provide quick field diagnostics.
 #'
 #' @section Accessible fields:
 #' * `optional_columns`: Character vector of optional columns commonly present in household data
-#' * `sampling_frame`: Optional \code{\link{SamplingFrame}} object used by \code{generate_weights()}
-#'   to derive survey weights from population totals per stratum.
 #'
 #' @seealso [Data], [IndividualData], [DeathIndividualData], [WaterContainerData],
 #'   [NutritionIndividualData], [HealthIndividualData]
@@ -243,24 +239,27 @@ HouseholdData <- R6::R6Class(
       )
     },
 
-    #' Generate Survey Weights from a Sampling Frame
+    #' Generate Survey Weights from Group Population Sizes
     #'
     #' @description
-    #' Computes survey weights for each record by matching stratum values in the
-    #' dataset against population totals held in a \code{\link{SamplingFrame}}.
-    #' The weight for every row in stratum \eqn{s} is:
-    #' \deqn{w_s = \frac{N_s / N}{n_s / n}}
-    #' where \eqn{N_s} is the total population of stratum \eqn{s} (sum of
-    #' \code{population_size} in the \code{SamplingFrame}), \eqn{N} is the grand
-    #' total population across all strata, \eqn{n_s} is the number of surveyed
-    #' households in stratum \eqn{s}, and \eqn{n} is the total sample size.
-    #' This is the standard design weight for stratified sampling (proportion of
-    #' population in the stratum divided by the proportion of the sample in the
-    #' stratum).
+    #' Computes survey weights for each record by matching the values of a
+    #' target column (e.g. stratum, residency status) against user-supplied
+    #' population sizes per group. No sampling frame is required.
+    #' The weight for every row in group \eqn{g} is:
+    #' \deqn{w_g = \frac{N_g / N}{n_g / n}}
+    #' where \eqn{N_g} is the supplied population size of group \eqn{g},
+    #' \eqn{N} is the sum of the supplied population sizes, \eqn{n_g} is the
+    #' number of surveyed records in group \eqn{g}, and \eqn{n} is the total
+    #' number of records with a non-missing group value.
     #'
-    #' @param sampling_frame Optional \code{\link{SamplingFrame}} object. When
-    #'   \code{NULL} (default), the method falls back to \code{self$sampling_frame}.
-    #'   If neither is available the method is skipped with an informational message.
+    #' @param values Character (or coercible) vector of group names, e.g.
+    #'   strata. Must be unique and every value must be present in
+    #'   \code{target_col}.
+    #' @param population Numeric vector of population sizes, one per element of
+    #'   \code{values} (same order).
+    #' @param target_col Character. Name of the column to weight by. When
+    #'   \code{NULL} (default), the column mapped to the \code{stratum} role in
+    #'   \code{variable_map} is used.
     #' @param stage Character. Which data stage to add the weight column to.
     #'   One of \code{"standardized"} (default), \code{"clean"}, or \code{"raw"}.
     #'
@@ -279,10 +278,15 @@ HouseholdData <- R6::R6Class(
     #'     accordingly.
     #' }
     #'
-    #' Rows whose stratum value is \code{NA}, empty, or absent from the
-    #' \code{SamplingFrame} receive \code{NA} weights and a warning is issued.
+    #' The method errors when \code{values}/\code{population} are invalid, when
+    #' \code{target_col} is not found in the data, or when any group in
+    #' \code{values} is absent from \code{target_col}. Rows whose group is
+    #' \code{NA}, empty, or absent from \code{values} receive \code{NA} weights
+    #' and a warning is issued.
     generate_weights = function(
-    sampling_frame = NULL,
+    values,
+    population,
+    target_col = NULL,
     stage = c("standardized", "clean", "raw")
     ) {
       stage <- match.arg(stage)
@@ -294,170 +298,134 @@ HouseholdData <- R6::R6Class(
         message = private$..phr_txt("Starting generate_weights for {private$..dataset_name} ({stage} data).")
       )
 
-      private$..phr_try(
+      fail_on <- function(result) {
+        if (phrutils::phr_failed(result)) {
+          private$..touch(
+            log = TRUE, touch = FALSE, display = FALSE,
+            name = origin,
+            message = result$error,
+            level = "error"
+          )
+          phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
+        }
+      }
+
+      # 1. Validate values / population inputs
+      result <- private$..phr_try_step(
         {
-          tryCatch({
-          # 1. Resolve SamplingFrame
-
-          sf <- sampling_frame %||% private$..sampling_frame
-
-          if (is.null(sf)) {
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = origin,
-              message = private$..phr_txt("Skipped: no SamplingFrame available.")
-            )
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = paste0(private$..dataset_name, "$generate_weights"),
-              message = private$..phr_txt(
-                "No SamplingFrame available for {private$..dataset_name}. Skipping generate_weights."
-              )
-            )
-            return(invisible(self))
+          if (length(values) == 0 || length(population) == 0) {
+            stop("`values` and `population` must be provided and non-empty.", call. = FALSE)
           }
-
-          if (!inherits(sf, "SamplingFrame")) {
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = origin,
-              message = private$..phr_txt("Skipped: sampling_frame is not a SamplingFrame object.")
-            )
-            phrutils::phr_warning(
-              origin,
-              private$..phr_txt(
-                "sampling_frame is not a SamplingFrame object. Skipping generate_weights."
-              )
-            )
-            return(invisible(self))
+          values <- as.character(unlist(values))
+          population <- unlist(population)
+          if (length(values) != length(population)) {
+            stop(sprintf(
+              "`values` (%d) and `population` (%d) must have the same length.",
+              length(values), length(population)
+            ), call. = FALSE)
           }
-
-          sf_df <- sf$log_df
-          if (is.null(sf_df) || nrow(sf_df) == 0) {
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = origin,
-              message = private$..phr_txt("Skipped: SamplingFrame is empty.")
-            )
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = paste0(private$..dataset_name, "$generate_weights"),
-              message = private$..phr_txt("SamplingFrame is empty. Skipping generate_weights.")
-            )
-            return(invisible(self))
+          if (!is.numeric(population) || anyNA(population) || any(population < 0)) {
+            stop("`population` must be numeric, non-missing and non-negative.", call. = FALSE)
           }
-
-          # 2. Resolve stratum column
-
-          stratum_col <- private$..variable_map$stratum
-
-          if (is.null(stratum_col) || stratum_col == "" || is.na(stratum_col)) {
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = origin,
-              message = private$..phr_txt("Skipped: no stratum role found in variable_map.")
-            )
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = paste0(private$..dataset_name, "$generate_weights"),
-              message = private$..phr_txt(
-                "No stratum role found in variable_map for {private$..dataset_name}. Skipping generate_weights."
-              )
-            )
-            return(invisible(self))
+          if (anyNA(values) || any(values == "") || anyDuplicated(values) > 0) {
+            stop("`values` must be unique, non-missing and non-empty.", call. = FALSE)
           }
+        },
+        step = private$..phr_txt("validate values and population"),
+        hint = private$..phr_txt("Pass unique group names in `values` and one non-negative population size per group in `population`.")
+      )
+      fail_on(result)
 
-          # 3. Get dataset for the requested stage
+      # 2. Resolve target column and load data
+      result <- private$..phr_try_step(
+        {
+          if (is.null(target_col)) {
+            target_col <- private$..variable_map$stratum
+          }
+          if (is.null(target_col) || length(target_col) != 1 ||
+              is.na(target_col) || target_col == "") {
+            stop("No `target_col` supplied and no stratum role found in variable_map.", call. = FALSE)
+          }
 
           df <- self$get_data(stage)
-
           if (is.null(df) || nrow(df) == 0) {
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = origin,
-              message = private$..phr_txt("Skipped: no {stage} data available.")
-            )
-            phrutils::phr_warning(
-              origin,
-              private$..phr_txt(
-                "No {stage} data available in {private$..dataset_name}. Skipping generate_weights."
-              )
-            )
-            return(invisible(self))
+            stop(sprintf("No %s data available in %s.", stage, private$..dataset_name), call. = FALSE)
           }
-
-          if (!stratum_col %in% names(df)) {
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = origin,
-              message = private$..phr_txt("Skipped: stratum column '{stratum_col}' not found in {stage} data.")
-            )
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = paste0(private$..dataset_name, "$generate_weights"),
-              message = private$..phr_txt(
-                "Stratum column '{stratum_col}' not found in {stage} data for {private$..dataset_name}. Skipping generate_weights."
-              )
-            )
-            return(invisible(self))
+          if (!target_col %in% names(df)) {
+            stop(sprintf(
+              "Target column '%s' not found in %s data for %s.",
+              target_col, stage, private$..dataset_name
+            ), call. = FALSE)
           }
+        },
+        step = private$..phr_txt("resolve target column and data"),
+        hint = private$..phr_txt("Supply `target_col` or map the stratum role in variable_map; check the data stage exists.")
+      )
+      fail_on(result)
 
-          # 4. Compute population totals per stratum and grand total (N)
+      # 3. Check that requested groups exist in the target column
+      result <- private$..phr_try_step(
+        {
+          group_vals <- as.character(df[[target_col]])
+          valid_mask <- !is.na(group_vals) & group_vals != ""
 
-          sf_totals <- sf_df |>
-            dplyr::mutate(stratum = as.character(.data$stratum)) |>
-            dplyr::group_by(.data$stratum) |>
-            dplyr::summarize(
-              pop_total = sum(.data$population_size, na.rm = TRUE),
-              .groups = "drop"
-            )
+          missing_groups <- setdiff(values, unique(group_vals[valid_mask]))
+          if (length(missing_groups) > 0) {
+            stop(sprintf(
+              "The following `values` were not found in column '%s': %s",
+              target_col, paste(missing_groups, collapse = ", ")
+            ), call. = FALSE)
+          }
+        },
+        step = private$..phr_txt("check groups against target column"),
+        hint = private$..phr_txt("Ensure every group in `values` appears in the target column.")
+      )
+      fail_on(result)
 
-          N <- sum(sf_totals$pop_total, na.rm = TRUE)
+      # 4. Compute weights: w_g = (N_g / N) / (n_g / n)
+      result <- private$..phr_try_step(
+        {
+          pop_totals <- data.frame(
+            group = values,
+            pop_total = as.numeric(population),
+            stringsAsFactors = FALSE
+          )
+          N <- sum(pop_totals$pop_total)
 
-          # 5. Compute sample counts per stratum and total sample size (n)
+          in_values <- valid_mask & group_vals %in% values
+          n <- sum(in_values)
 
-          stratum_vals <- as.character(df[[stratum_col]])
-          valid_mask <- !is.na(stratum_vals) & stratum_vals != ""
-
-          n <- sum(valid_mask) # total sample size (excluding NA/empty strata)
-
-          sample_counts_df <- data.frame(stratum = stratum_vals[valid_mask]) |>
-            dplyr::group_by(.data$stratum) |>
+          sample_counts <- data.frame(group = group_vals[in_values]) |>
+            dplyr::group_by(.data$group) |>
             dplyr::summarize(n_s = dplyr::n(), .groups = "drop")
 
-          # Warn if any strata in dataset had no match in the SamplingFrame
-          unmatched <- setdiff(
-            unique(stratum_vals[valid_mask]),
-            sf_totals$stratum
-          )
+          unmatched <- setdiff(unique(group_vals[valid_mask]), values)
           if (length(unmatched) > 0) {
             phrutils::phr_warning(
               origin,
               private$..phr_txt(
-                "The following strata in the dataset were not found in the SamplingFrame and received NA weights: {paste(unmatched, collapse=', ')}"
+                "The following groups in column '{target_col}' were not in `values` and received NA weights: {paste(unmatched, collapse=', ')}"
               )
             )
           }
 
-          # 6. Build per-row weight vector via vectorized join
-          #    Formula: w_s = (N_s / N) / (n_s / n)
-
-          weight_lookup <- dplyr::left_join(
-            sample_counts_df,
-            sf_totals,
-            by = "stratum"
-          ) |>
+          weight_lookup <- dplyr::left_join(sample_counts, pop_totals, by = "group") |>
             dplyr::mutate(weight = (.data$pop_total / N) / (.data$n_s / n))
 
-          row_strata <- data.frame(stratum = stratum_vals)
           weight_vec <- dplyr::left_join(
-            row_strata,
+            data.frame(group = group_vals),
             weight_lookup,
-            by = "stratum"
+            by = "group"
           )$weight
+        },
+        step = private$..phr_txt("compute survey weights"),
+        hint = private$..phr_txt("Check population sizes and group counts.")
+      )
+      fail_on(result)
 
-          # 7. Determine weight column name and update variable_map if needed
-
+      # 5. Write weights to the dataset and update variable_map if needed
+      result <- private$..phr_try_step(
+        {
           existing_weight_col <- private$..variable_map$weight
           if (
             !is.null(existing_weight_col) &&
@@ -466,26 +434,10 @@ HouseholdData <- R6::R6Class(
             existing_weight_col %in% names(df)
           ) {
             weight_col <- existing_weight_col
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = paste0(private$..dataset_name, "$generate_weights"),
-              message = private$..phr_txt(
-                "Using existing weight column '{weight_col}' from variable_map."
-              )
-            )
           } else {
             weight_col <- "survey_weight"
             private$..variable_map[["weight"]] <- weight_col
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = paste0(private$..dataset_name, "$generate_weights"),
-              message = private$..phr_txt(
-                "No existing weight column mapped. Writing weights to '{weight_col}' and updating variable_map."
-              )
-            )
           }
-
-          # 8. Add / overwrite weight column in the dataset
 
           df[[weight_col]] <- weight_vec
 
@@ -496,40 +448,24 @@ HouseholdData <- R6::R6Class(
           } else {
             private$..raw_data <- df
           }
-
-          private$..touch(
-            log = TRUE,
-            touch = TRUE, # weights and variable_map are assigned directly, not via set()
-            display = FALSE,
-            name = origin,
-            message = private$..phr_txt(
-              "Generated survey weights for {n} record(s) across {nrow(weight_lookup)} stratum/strata in '{weight_col}' ({stage} data)."
-            )
-          )
-
-          private$..touch(
-            log = TRUE, touch = FALSE, display = FALSE,
-            name = paste0(private$..dataset_name, "$generate_weights"),
-            message = private$..phr_txt(
-              "Survey weights generated and added to '{weight_col}' column in {stage} data for {private$..dataset_name}."
-            )
-          )
-
-          invisible(self)
-          },
-          error = function(e) {
-            private$..touch(
-              log = TRUE, touch = FALSE, display = FALSE,
-              name = origin,
-              message = conditionMessage(e),
-              level = "error"
-            )
-            stop(e)
-          })
         },
-        on_error = "warn",
-        origin = origin
+        step = private$..phr_txt("write weights to dataset"),
+        hint = private$..phr_txt("Check the weight role in variable_map and the data stage.")
       )
+      fail_on(result)
+
+      private$..touch(
+        log = TRUE,
+        touch = TRUE, # weights and variable_map are assigned directly, not via set()
+        display = FALSE,
+        name = origin,
+        message = private$..phr_txt(
+          "Generated survey weights for {n} record(s) across {nrow(weight_lookup)} group(s) in '{weight_col}' ({stage} data)."
+        )
+      )
+
+      invisible(self)
+
     }
   ),
 
@@ -708,8 +644,7 @@ HouseholdData <- R6::R6Class(
     # Pre-Standardize Hook for Household Data
     #
     # @description
-    # Hook method called before standardization begins. Generates survey weights
-    # (if a SamplingFrame and stratum mapping are available), then checks linked
+    # Hook method called before standardization begins. Checks linked
     # datasets and aggregates data from them.
     #
     # @param stage Character string specifying source stage: "clean", "standardized", or "raw"
@@ -717,19 +652,16 @@ HouseholdData <- R6::R6Class(
     # @return NULL (modifies household data in place by adding aggregated columns)
     #
     # @details
-    # This hook performs four key operations:
-    # 1. Generates survey weights via \code{generate_weights()} when a
-    #    \code{SamplingFrame} is stored in \code{self$sampling_frame} and a
-    #    stratum role is mapped in \code{variable_map}; skipped silently otherwise.
-    # 2. Merges household-level variables to linked datasets using their canonical
+    # This hook performs three key operations:
+    # 1. Merges household-level variables to linked datasets using their canonical
     #    role names (enum_id, device_id, date_survey, date_recall, weight, stratum,
     #    cluster_id, site, admin1-admin4) and registers those roles in each linked
     #    object's \code{variable_map}
-    # 3. Standardizes each linked dataset. Datasets that were already standardized
+    # 2. Standardizes each linked dataset. Datasets that were already standardized
     #    are standardized again when household variables were merged into them, so
     #    that indicators depending on the merged columns (e.g. person-time, which
     #    needs \code{date_survey} and \code{date_recall}) are recalculated
-    # 4. Aggregates data from linked datasets back to household level with prefix "linked_<name>_<column>"
+    # 3. Aggregates data from linked datasets back to household level with prefix "linked_<name>_<column>"
     #
     # Supported aggregations vary by dataset type (see class documentation for details)
     ..pre_standardize = function(stage = c("clean", "standardized", "raw")) {
@@ -737,11 +669,6 @@ HouseholdData <- R6::R6Class(
 
       private$..phr_try(
         {
-          # Generate survey weights if a SamplingFrame and stratum mapping are available.
-          # We write to raw_data here so the weight column is present when standardize()
-          # copies raw_data -> standardized_data in subsequent steps.
-          self$generate_weights(stage = "raw")
-
           # Refresh the household variable_map before merging so that any
           # household columns added after initialization (e.g. a computed
           # date_recall column) are mapped and therefore eligible for merging
