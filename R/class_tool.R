@@ -506,7 +506,7 @@ Tool <- R6::R6Class(
     ..revised_settings = NULL,
 
     # @field ..presets named list of indicator codes for preset tool combinations
-    ..presents = NULL,
+    ..presets = NULL,
 
     ..additional_get_fields = function() {
       c(
