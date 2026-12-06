@@ -745,9 +745,10 @@ Protocol <- R6::R6Class(
     #' @param lang Character. Language code for labels (default: "en").
     #' @return Data frame with columns: Research Question, Indicator Code,
     #'   Indicator / Variable, Disaggregation, Questionnaire Question,
-    #'   Questionnaire Responses, Data Collection Level. Returns \code{NULL} when
+    #'   Questionnaire Responses, Data Collection Level. Returns a zero-row
+    #'   data frame with the same six columns (Indicator Code excluded) when the
     #'   framework is not configured, no primary objectives are set, or the
-    #'   specified tool is not found.
+    #'   specified tool is not found. Never returns \code{NULL}.
     get_dap_table = function(tool_name, lang = "en") {
       origin <- "Protocol$get_dap_table"
       private$..touch(
@@ -757,7 +758,7 @@ Protocol <- R6::R6Class(
         message = private$..phr_txt("Starting DAP table build for tool '{tool_name}'.")
       )
 
-      dap <- NULL
+      dap <- private$..empty_dap_table()
       result <- private$..phr_try_step(
         {
           # Validate tool_name parameter
@@ -786,6 +787,9 @@ Protocol <- R6::R6Class(
         name = origin,
         message = private$..phr_txt("DAP table build completed with {if (is.data.frame(dap)) nrow(dap) else 0} row(s).")
       )
+      if (!is.data.frame(dap)) {
+        dap <- private$..empty_dap_table()
+      }
       dap
     },
     #' @description Get Quarto parameters for rendering.
@@ -1192,6 +1196,52 @@ Protocol <- R6::R6Class(
     # @return Data frame with DAP columns or NULL when missing dependencies.
     # @keywords internal
     ..build_dap_table = function(tool_name, lang = "en") {
+      dap <- tryCatch(
+        private$..build_dap_table_core(tool_name, lang = lang),
+        error = function(e) {
+          phrutils::phr_warning(
+            private$..phr_txt("DAP table build failed for tool '{tool_name}': {conditionMessage(e)}"),
+            origin = "Protocol$get_dap_table"
+          )
+          NULL
+        }
+      )
+      if (
+        !is.data.frame(dap) || ncol(dap) != length(private$..dap_columns())
+      ) {
+        return(private$..empty_dap_table())
+      }
+      dap
+    },
+
+    # @description Expected DAP column names.
+    # @keywords internal
+    ..dap_columns = function() {
+      c(
+        "Research Question",
+        "Indicator / Variable",
+        "Disaggregation",
+        "Questionnaire Question",
+        "Questionnaire Responses",
+        "Data Collection Level"
+      )
+    },
+
+    # @description Safe zero-row DAP table with the expected columns.
+    # @keywords internal
+    ..empty_dap_table = function() {
+      cols <- private$..dap_columns()
+      df <- as.data.frame(
+        stats::setNames(rep(list(character(0)), length(cols)), cols),
+        check.names = FALSE,
+        stringsAsFactors = FALSE
+      )
+      df
+    },
+
+    # @description Core DAP builder; may return NULL when inputs are missing.
+    # @keywords internal
+    ..build_dap_table_core = function(tool_name, lang = "en") {
       # 1. Check framework availability
       if (is.null(self$framework) || !inherits(self$framework, "Framework")) {
         return(NULL)
