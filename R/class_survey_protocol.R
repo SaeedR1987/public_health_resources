@@ -2911,10 +2911,10 @@ SurveyProtocol <- R6::R6Class(
         return(FALSE)
       }
       hh_codes <- tryCatch(
-        self$call(
+        self$get(
           field = "tools",
           role = "household",
-          member = "get_indicator_codes"
+          member = ".selected_indicator_codes"
         ),
         error = function(e) character(0)
       )

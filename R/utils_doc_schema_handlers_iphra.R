@@ -29,7 +29,7 @@
     if (!is.null(tool) && inherits(tool, "Tool")) {
       out <- c(
         out,
-        as.character(tool$get_indicator_codes(prefer_revised = prefer_revised))
+        as.character(tool$get(field = ".selected_indicator_codes"))
       )
     }
   }
