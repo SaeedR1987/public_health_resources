@@ -437,11 +437,14 @@ test_that("get_dap_table errors on non-character input", {
   ))
 })
 
-test_that("get_dap_table returns NULL when tool does not exist", {
+test_that("get_dap_table returns zero-row 6-column table when tool does not exist", {
   p <- suppressMessages(Protocol$new())
-  suppressWarnings(suppressMessages(
-    expect_null(p$get_dap_table("nonexistent_tool"))
-  ))
+  suppressWarnings(suppressMessages({
+    res <- p$get_dap_table("nonexistent_tool")
+    expect_s3_class(res, "data.frame")
+    expect_equal(nrow(res), 0L)
+    expect_equal(ncol(res), 6L)
+  }))
 })
 
 test_that("get on framework returns modified_objectives_schema", {

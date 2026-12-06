@@ -384,9 +384,10 @@ and responses. Must match a key in \code{self$tools}.}
   \subsection{Returns}{
     Data frame with columns: Research Question, Indicator Code,
   Indicator / Variable, Disaggregation, Questionnaire Question,
-  Questionnaire Responses, Data Collection Level. Returns \code{NULL} when
+  Questionnaire Responses, Data Collection Level. Returns a zero-row
+  data frame with the same six columns (Indicator Code excluded) when the
   framework is not configured, no primary objectives are set, or the
-  specified tool is not found.
+  specified tool is not found. Never returns \code{NULL}.
   }
 }
 
