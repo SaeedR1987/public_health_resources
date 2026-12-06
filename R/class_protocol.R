@@ -891,10 +891,10 @@ Protocol <- R6::R6Class(
 
       for (role in tool_roles) {
         codes <- tryCatch(
-          self$call(
+          self$get(
             field = "tools",
             role = role,
-            member = "get_indicator_codes",
+            member = ".selected_indicator_codes",
             update_modified = FALSE
           ),
           error = function(e) character(0)
@@ -1132,10 +1132,10 @@ Protocol <- R6::R6Class(
       out <- character(0)
       for (tn in selected) {
         tool_codes <- tryCatch(
-          self$call(
+          self$get(
             field = "tools",
             name = tn,
-            member = "get_indicator_codes",
+            member = ".selected_indicator_codes",
             update_modified = FALSE
           ),
           error = function(e) character(0)

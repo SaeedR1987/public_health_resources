@@ -608,11 +608,10 @@ test_that("Protocol generalized nested accessor targets a specific tool", {
     p$get("tools", "my_tool", "choices"),
     p$tools[["my_tool"]]$choices
   )
-  expect_true(is.integer(p$call(
+  expect_true(is.integer(p$get(
     "tools",
     "my_tool",
-    "get_indicator_codes",
-    prefer_revised = FALSE
+    ".selected_indicator_codes"
   )))
   expect_equal(
     p$call("tools", "my_tool", "get_selected_indicators"),

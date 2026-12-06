@@ -299,7 +299,7 @@ QuartoDocument <- R6::R6Class(
         
         # Tool codes for tables
         tool_codes = lapply(self$tools, function(t) {
-          t$get_indicator_codes(prefer_revised = TRUE)
+          t$get(field = ".selected_indicator_codes")
         })
       )
     }
