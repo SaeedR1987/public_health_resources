@@ -31,6 +31,25 @@ This class provides methods for:
 \section{Super class}{
 \code{\link[phr:Asset]{Asset}} -> \code{Tool}
 }
+\section{Active bindings}{
+  \if{html}{\out{<div class="r6-active-bindings">}}
+  \describe{
+    \item{\code{.summary_survey_length}}{Read-only data frame (\code{indicator_code},
+\code{time_seconds}) of the summed \code{time_seconds} of the revised
+survey by indicator code, with a final \code{Total} row. Rows with
+comma-separated codes count towards each code, but the total counts
+each survey row once. Zero-row data frame if unavailable.}
+
+    \item{\code{.selected_indicator_codes}}{Read-only character vector of the unique
+indicator codes in the \code{indicator_code} column of the revised
+survey. Comma-separated cells are split. Empty if unavailable.}
+
+    \item{\code{.available_indicator_codes}}{Read-only character vector of the
+unique indicator codes in the \code{indicator_code} column of the
+master survey. Comma-separated cells are split. Empty if unavailable.}
+  }
+  \if{html}{\out{</div>}}
+}
 \section{Methods}{
 \subsection{Public methods}{
   \itemize{
@@ -41,7 +60,6 @@ This class provides methods for:
     \item \href{#method-Tool-validate}{\code{Tool$validate()}}
     \item \href{#method-Tool-get_choices_for_list}{\code{Tool$get_choices_for_list()}}
     \item \href{#method-Tool-get_choice_list_names}{\code{Tool$get_choice_list_names()}}
-    \item \href{#method-Tool-get_summary_survey_length}{\code{Tool$get_summary_survey_length()}}
     \item \href{#method-Tool-clone}{\code{Tool$clone()}}
   }
 }
@@ -211,21 +229,6 @@ and coherence between revised survey and revised choices.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Tool$get_choice_list_names()}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    Character vector of choice list names.
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-Tool-get_summary_survey_length"></a>}}
-\if{latex}{\out{\hypertarget{method-Tool-get_summary_survey_length}{}}}
-\subsection{\code{Tool$get_summary_survey_length()}}{
-  Get all unique choice list names (from master choices).
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{Tool$get_summary_survey_length()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
