@@ -129,7 +129,6 @@ Tool <- R6::R6Class(
           private$..revised_choices <- private$..choices
           private$..revised_settings <- private$..settings
 
-          private$..selected_indicators <- character(0)
           private$..issues <- private$..empty_issues()
         },
         step = private$..phr_txt("Initializing tool sheets")
@@ -422,33 +421,100 @@ Tool <- R6::R6Class(
         on_error = "abort",
         origin = paste0(private$..name, "$get_choice_list_names")
       )
+    }
+  ),
+
+  active = list(
+
+    #' @field .summary_survey_length Read-only data frame (\code{indicator_code},
+    #'   \code{time_seconds}) of the summed \code{time_seconds} of the revised
+    #'   survey by indicator code, with a final \code{Total} row. Rows with
+    #'   comma-separated codes count towards each code, but the total counts
+    #'   each survey row once. Zero-row data frame if unavailable.
+    .summary_survey_length = function(value) {
+      if (!missing(value)) {
+        stop("`.summary_survey_length` is read-only.", call. = FALSE)
+      }
+      sv <- private$..revised_survey
+      empty <- data.frame(
+        indicator_code = character(0),
+        time_seconds = numeric(0),
+        stringsAsFactors = FALSE
+      )
+      if (is.null(sv) || !is.data.frame(sv) ||
+          !all(c("indicator_code", "time_seconds") %in% names(sv))) {
+        return(empty)
+      }
+      secs <- suppressWarnings(as.numeric(sv[["time_seconds"]]))
+      secs[is.na(secs)] <- 0
+      codes <- strsplit(as.character(sv[["indicator_code"]]), ",", fixed = TRUE)
+      codes <- lapply(codes, function(x) {
+        x <- trimws(x)
+        unique(x[!is.na(x) & nzchar(x)])
+      })
+      n <- lengths(codes)
+      if (sum(n) == 0) {
+        return(empty)
+      }
+      long <- data.frame(
+        indicator_code = unlist(codes),
+        time_seconds = rep(secs, n),
+        stringsAsFactors = FALSE
+      )
+      out <- stats::aggregate(time_seconds ~ indicator_code, data = long, FUN = sum)
+      out <- out[order(out$indicator_code), , drop = FALSE]
+      out <- rbind(
+        out,
+        data.frame(
+          indicator_code = "Total",
+          time_seconds = sum(secs[n > 0]),
+          stringsAsFactors = FALSE
+        )
+      )
+      rownames(out) <- NULL
+      out
     },
 
-    #' @description
-    #' Get all unique choice list names (from master choices).
-    #' @return Character vector of choice list names.
-    get_summary_survey_length = function() {
+    #' @field .selected_indicator_codes Read-only character vector of the unique
+    #'   indicator codes in the \code{indicator_code} column of the revised
+    #'   survey. Comma-separated cells are split. Empty if unavailable.
+    .selected_indicator_codes = function(value) {
+      if (!missing(value)) {
+        stop("`.selected_indicator_codes` is read-only.", call. = FALSE)
+      }
+      private$..unique_indicator_codes(private$..revised_survey)
+    },
 
-      private$..phr_try(
-        {
-
-        },
-        on_error = "abort",
-        origin = paste0(private$..name, "$get_choice_list_names")
-      )
+    #' @field .available_indicator_codes Read-only character vector of the
+    #'   unique indicator codes in the \code{indicator_code} column of the
+    #'   master survey. Comma-separated cells are split. Empty if unavailable.
+    .available_indicator_codes = function(value) {
+      if (!missing(value)) {
+        stop("`.available_indicator_codes` is read-only.", call. = FALSE)
+      }
+      private$..unique_indicator_codes(private$..survey)
     }
   ),
 
   private = list(
+
+    # Unique indicator codes from a survey data frame; handles comma-separated
+    # cells and returns character(0) if the frame or column is missing.
+    ..unique_indicator_codes = function(survey) {
+      if (is.null(survey) || !is.data.frame(survey) ||
+          !"indicator_code" %in% names(survey)) {
+        return(character(0))
+      }
+      codes <- unlist(strsplit(as.character(survey[["indicator_code"]]), ",", fixed = TRUE))
+      codes <- trimws(codes)
+      unique(codes[!is.na(codes) & nzchar(codes)])
+    },
 
     # @field name Name of the tool.
     ..name = NULL,
 
     # @field tool_type Type of tool.
     ..tool_type = NULL,
-
-    # @field name Name of the tool. DUPLICATION WITH SELECTED INDICATOR CODES
-    ..selected_indicators = NULL,
 
     # @field ..validated Validation status of the tool TRUE or FALSE.
     ..validated = NULL,
@@ -465,12 +531,6 @@ Tool <- R6::R6Class(
 
     # @field settings Data frame containing the settings sheet of the XLSForm.
     ..settings = NULL,
-
-    # @field selected_indicator_codes A vector of user selected indicator codes .
-    ..selected_indicator_codes = NULL,
-
-    # @field available_indicator_codes A vector of user available indicator codes .
-    ..available_indicator_codes = NULL,
 
     # @field selected_pillars A vector of user selected pillars .
     ..selected_pillars = NULL,
@@ -511,7 +571,6 @@ Tool <- R6::R6Class(
     ..additional_get_fields = function() {
       c(
         "..validated","..survey", "..choices", "..settings",
-        "..selected_indicator_codes", "..available_indicator_codes",
         "..selected_pillars", "..available_pillars",
         "..selected_subpillars", "..available_subpillars",
         "..selected_sectors", "..available_sectors",
@@ -527,7 +586,6 @@ Tool <- R6::R6Class(
         "vaildate",
         "get_choices_for_list",
         "get_choice_list_names",
-        "get_summary_survey_length",
         "..empty_issues",
         "..has_question",
         "..get_question",
