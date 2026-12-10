@@ -39,14 +39,6 @@ This class provides methods for:
 survey by indicator code, with a final \code{Total} row. Rows with
 comma-separated codes count towards each code, but the total counts
 each survey row once. Zero-row data frame if unavailable.}
-
-    \item{\code{.selected_indicator_codes}}{Read-only character vector of the unique
-indicator codes in the \code{indicator_code} column of the revised
-survey. Comma-separated cells are split. Empty if unavailable.}
-
-    \item{\code{.available_indicator_codes}}{Read-only character vector of the
-unique indicator codes in the \code{indicator_code} column of the
-master survey. Comma-separated cells are split. Empty if unavailable.}
   }
   \if{html}{\out{</div>}}
 }

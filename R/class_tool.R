@@ -129,6 +129,9 @@ Tool <- R6::R6Class(
           private$..revised_choices <- private$..choices
           private$..revised_settings <- private$..settings
 
+          private$..selected_indicator_codes <- character(0)
+          private$..available_indicator_codes <- private$..unique_indicator_codes(private$..survey)
+
           private$..issues <- private$..empty_issues()
         },
         step = private$..phr_txt("Initializing tool sheets")
@@ -473,26 +476,6 @@ Tool <- R6::R6Class(
       )
       rownames(out) <- NULL
       out
-    },
-
-    #' @field .selected_indicator_codes Read-only character vector of the unique
-    #'   indicator codes in the \code{indicator_code} column of the revised
-    #'   survey. Comma-separated cells are split. Empty if unavailable.
-    .selected_indicator_codes = function(value) {
-      if (!missing(value)) {
-        stop("`.selected_indicator_codes` is read-only.", call. = FALSE)
-      }
-      private$..unique_indicator_codes(private$..revised_survey)
-    },
-
-    #' @field .available_indicator_codes Read-only character vector of the
-    #'   unique indicator codes in the \code{indicator_code} column of the
-    #'   master survey. Comma-separated cells are split. Empty if unavailable.
-    .available_indicator_codes = function(value) {
-      if (!missing(value)) {
-        stop("`.available_indicator_codes` is read-only.", call. = FALSE)
-      }
-      private$..unique_indicator_codes(private$..survey)
     }
   ),
 
@@ -531,6 +514,12 @@ Tool <- R6::R6Class(
 
     # @field settings Data frame containing the settings sheet of the XLSForm.
     ..settings = NULL,
+
+    # @field selected_indicator_codes A vector of user selected indicator codes .
+    ..selected_indicator_codes = NULL,
+
+    # @field available_indicator_codes A vector of user available indicator codes .
+    ..available_indicator_codes = NULL,
 
     # @field selected_pillars A vector of user selected pillars .
     ..selected_pillars = NULL,
@@ -571,6 +560,7 @@ Tool <- R6::R6Class(
     ..additional_get_fields = function() {
       c(
         "..validated","..survey", "..choices", "..settings",
+        "..selected_indicator_codes", "..available_indicator_codes",
         "..selected_pillars", "..available_pillars",
         "..selected_subpillars", "..available_subpillars",
         "..selected_sectors", "..available_sectors",
