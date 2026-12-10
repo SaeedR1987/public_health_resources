@@ -433,5 +433,6 @@ protocol$call(
 # Generate ToR ####
 
 protocol$generate_quarto_doc(
+  type = "tor",
   output_file = "test_manual_protocol_workflow_tor.docx"
 )

@@ -111,27 +111,18 @@ Protocol <- R6::R6Class(
     #' @param framework_type Character. Type of framework to initialise.  Must be
     #'   one of \code{"none"} (creates a generic \code{\link{Framework}} object) or
     #'   \code{"ana"} (creates an \code{\link{ANAFramework}} object).
-    #' @param reference_doc_filename Optional document template filename/path
-    #'   passed to \code{Document$initialize()}.
-    #' @param reference_ppt_filename Optional PowerPoint template filename/path
-    #'   passed to \code{Document$initialize()}.
     #' @return A new Protocol object
     initialize = function(
       assessment_title = NULL,
       country_name = NULL,
       month_year = NULL,
-      framework_type = "none",
-      reference_doc_filename = NULL,
-      reference_ppt_filename = NULL
+      framework_type = "none"
     ) {
       origin <- "Protocol$initialize"
 
       result <- private$..phr_try_step(
         {
-          super$initialize(
-            reference_doc_filename = private$..default_template_filenames(),
-            reference_ppt_filename = private$..default_ppt_template_filenames()
-          )
+          super$initialize()
           private$..touch(
             log = TRUE,
             touch = FALSE,
@@ -1085,6 +1076,18 @@ Protocol <- R6::R6Class(
   ),
 
   private = list(
+    # @field ..document_registry Document types a Protocol can generate; adds
+    # the terms-of-reference Word document to the Document defaults.
+    # @keywords internal
+    ..document_registry = function() {
+      utils::modifyList(
+        super$..document_registry(),
+        list(
+          tor = list(template = "quarto_doc_template.qmd", format = "docx")
+        )
+      )
+    },
+
     # Fields accessible via get()/set()/call() in addition to the Asset defaults.
     ..additional_get_fields = function() {
       c("tools", "framework")

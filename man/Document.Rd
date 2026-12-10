@@ -4,22 +4,13 @@
 \alias{Document}
 \title{Document R6 Class}
 \description{
-Subclass of \code{\link{Asset}} that provides shared DOCX handling
-helpers for protocol/report-like classes.
+Subclass of \code{\link{Asset}} that provides shared Quarto document
+generation helpers for protocol/report-like classes. The documents a class
+can produce are defined by the private \code{..document_registry}, which
+subclasses extend or override.
 }
 \section{Super class}{
 \code{\link[phr:Asset]{Asset}} -> \code{Document}
-}
-\section{Public fields}{
-  \if{html}{\out{<div class="r6-fields">}}
-  \describe{
-    \item{\code{reference_doc_filename}}{Optional template filename/path used to
-initialize \code{document}.}
-
-    \item{\code{reference_ppt_filename}}{Optional template filename/path used to
-initialize \code{powerpoint}.}
-  }
-  \if{html}{\out{</div>}}
 }
 \section{Active bindings}{
   \if{html}{\out{<div class="r6-active-bindings">}}
@@ -33,7 +24,6 @@ initialize \code{powerpoint}.}
   \itemize{
     \item \href{#method-Document-initialize}{\code{Document$new()}}
     \item \href{#method-Document-generate_quarto_doc}{\code{Document$generate_quarto_doc()}}
-    \item \href{#method-Document-generate_quarto_ppt}{\code{Document$generate_quarto_ppt()}}
     \item \href{#method-Document-get_quarto_params}{\code{Document$get_quarto_params()}}
     \item \href{#method-Document-clone}{\code{Document$clone()}}
   }
@@ -52,21 +42,10 @@ initialize \code{powerpoint}.}
 \if{html}{\out{<a id="method-Document-initialize"></a>}}
 \if{latex}{\out{\hypertarget{method-Document-initialize}{}}}
 \subsection{\code{Document$new()}}{
-  Create a new Document object with optional Word and PowerPoint template
-filenames.
+  Create a new Document object.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Document$new(reference_doc_filename = NULL, reference_ppt_filename = NULL)}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Arguments}{
-    \if{html}{\out{<div class="arguments">}}
-    \describe{
-      \item{\code{reference_doc_filename}}{Optional character path or filename of a
-Word template used to initialize \code{reference_doc_filename}.}
-      \item{\code{reference_ppt_filename}}{Optional character path or filename of a
-PowerPoint template used to initialize \code{reference_ppt_filename}.}
-    }
+    \preformatted{Document$new()}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
@@ -78,48 +57,18 @@ PowerPoint template used to initialize \code{reference_ppt_filename}.}
 \if{html}{\out{<a id="method-Document-generate_quarto_doc"></a>}}
 \if{latex}{\out{\hypertarget{method-Document-generate_quarto_doc}{}}}
 \subsection{\code{Document$generate_quarto_doc()}}{
-  Generate a Word document using Quarto with template substitution.
+  Generate a document using Quarto.
 
-This method renders a Quarto template with specified parameters to
-produce a Word document output.
+The \code{type} selects an entry of the private
+\code{..document_registry}, which defines the \code{.qmd} template and
+the output format (\code{"docx"} or \code{"pptx"}). Word documents are
+rendered with Quarto \code{execute_params}; PowerPoint documents have
+double-brace placeholders substituted before rendering.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Document$generate_quarto_doc(
-  output_file = "document_report.docx",
-  template_file = NULL,
-  params = list(),
-  open = FALSE
-)}
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Arguments}{
-    \if{html}{\out{<div class="arguments">}}
-    \describe{
-      \item{\code{output_file}}{Character output path for the rendered document.}
-      \item{\code{template_file}}{Character path to the Quarto template file. If NULL,
-uses "quarto_doc_template.qmd" from package resources.}
-      \item{\code{params}}{Named list of parameters to substitute in the template.}
-      \item{\code{open}}{Logical indicating whether to open the output in a browser.}
-    }
-    \if{html}{\out{</div>}}
-  }
-  \subsection{Returns}{
-    Invisibly returns \code{self}.
-  }
-}
-
-\if{html}{\out{<hr>}}
-\if{html}{\out{<a id="method-Document-generate_quarto_ppt"></a>}}
-\if{latex}{\out{\hypertarget{method-Document-generate_quarto_ppt}{}}}
-\subsection{\code{Document$generate_quarto_ppt()}}{
-  Generate a PowerPoint presentation using Quarto with template substitution.
-
-This method renders a Quarto template with specified parameters to
-produce a PowerPoint presentation output.
-  \subsection{Usage}{
-    \if{html}{\out{<div class="r">}}
-    \preformatted{Document$generate_quarto_ppt(
-  output_file = "presentation_report.pptx",
+  type = NULL,
+  output_file = NULL,
   template_file = NULL,
   params = list(),
   content = "",
@@ -130,13 +79,16 @@ produce a PowerPoint presentation output.
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
-      \item{\code{output_file}}{Character output path for the rendered presentation.}
-      \item{\code{template_file}}{Character path to the Quarto template file. If NULL,
-uses "quarto_ppt_template.qmd" from package resources.}
+      \item{\code{type}}{Character. Name of a document type in the registry. If
+\code{NULL}, the first registered type is used.}
+      \item{\code{output_file}}{Character output path. If \code{NULL}, defaults to
+\code{"document_report.<ext>"}.}
+      \item{\code{template_file}}{Optional character path to a Quarto template that
+overrides the registry template.}
       \item{\code{params}}{Named list of parameters to substitute in the template.}
-      \item{\code{content}}{Character string containing the main presentation content
-(Markdown formatted).}
-      \item{\code{open}}{Logical indicating whether to open the output in a browser.}
+      \item{\code{content}}{Character string of Markdown content, used by
+PowerPoint templates.}
+      \item{\code{open}}{Logical indicating whether to open the output.}
     }
     \if{html}{\out{</div>}}
   }

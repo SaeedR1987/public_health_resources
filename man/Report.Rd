@@ -4,27 +4,22 @@
 \alias{Report}
 \title{Report R6 Class}
 \description{
-Subclass of \code{\link{Document}} for holding a protocol object, multiple
-data analytics objects, and an integrated analysis object.
+Subclass of \code{\link{Document}} that holds a \code{\link{Protocol}}
+object, one or more \code{\link{Data}} objects, and one or more
+\code{\link{DataAnalytics}} objects. Objects are added and removed with
+\code{add()} and \code{remove()}, which validate against the allowable
+object registries.
 }
 \section{Super classes}{
 \code{\link[phr:Asset]{Asset}} -> \code{\link[phr:Document]{Document}} -> \code{Report}
-}
-\section{Public fields}{
-  \if{html}{\out{<div class="r6-fields">}}
-  \describe{
-    \item{\code{protocol}}{A \code{\link{Protocol}} object.}
-
-    \item{\code{data_analytics}}{Named list of \code{\link{DataAnalytics}} objects.}
-
-    \item{\code{integrated_analysis}}{An \code{\link{IntegratedAnalysis}} object.}
-  }
-  \if{html}{\out{</div>}}
 }
 \section{Methods}{
 \subsection{Public methods}{
   \itemize{
     \item \href{#method-Report-initialize}{\code{Report$new()}}
+    \item \href{#method-Report-add}{\code{Report$add()}}
+    \item \href{#method-Report-remove}{\code{Report$remove()}}
+    \item \href{#method-Report-get_quarto_params}{\code{Report$get_quarto_params()}}
     \item \href{#method-Report-clone}{\code{Report$clone()}}
   }
 }
@@ -37,8 +32,6 @@ data analytics objects, and an integrated analysis object.
   <li><span class="pkg-link" data-pkg="phr" data-topic="Asset" data-id="set"><a href='../../phr/html/Asset.html#method-Asset-set'><code>Asset$set()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Asset" data-id="sync_state"><a href='../../phr/html/Asset.html#method-Asset-sync_state'><code>Asset$sync_state()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Document" data-id="generate_quarto_doc"><a href='../../phr/html/Document.html#method-Document-generate_quarto_doc'><code>Document$generate_quarto_doc()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="phr" data-topic="Document" data-id="generate_quarto_ppt"><a href='../../phr/html/Document.html#method-Document-generate_quarto_ppt'><code>Document$generate_quarto_ppt()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="phr" data-topic="Document" data-id="get_quarto_params"><a href='../../phr/html/Document.html#method-Document-get_quarto_params'><code>Document$get_quarto_params()</code></a></span></li>
 </ul>
 </details>}}
 \if{html}{\out{<hr>}}
@@ -48,25 +41,92 @@ data analytics objects, and an integrated analysis object.
   Creates a new Report object.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Report$new(
-  protocol = NULL,
-  data_analytics = list(),
-  integrated_analysis = NULL
-)}
+    \preformatted{Report$new(protocol = NULL, datasets = list(), data_analytics = list())}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{protocol}}{Optional \code{\link{Protocol}} object.}
-      \item{\code{data_analytics}}{Optional named list of DataAnalytics objects.}
-      \item{\code{integrated_analysis}}{Optional \code{\link{IntegratedAnalysis}}
-object.}
+      \item{\code{datasets}}{Optional (named) list of \code{\link{Data}} objects.}
+      \item{\code{data_analytics}}{Optional (named) list of
+\code{\link{DataAnalytics}} objects.}
     }
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
     A new Report object.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Report-add"></a>}}
+\if{latex}{\out{\hypertarget{method-Report-add}{}}}
+\subsection{\code{Report$add()}}{
+  Add an object to one of the Report's private fields, after checking it
+against the corresponding registry.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Report$add(field, object, name = NULL, overwrite = FALSE)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{field}}{One of \code{"..protocol"}, \code{"..datasets"} or
+\code{"..data_analytics"}.}
+      \item{\code{object}}{The object to add.}
+      \item{\code{name}}{Optional name for list fields. Defaults to the object's
+class plus an index. Ignored for \code{"..protocol"}.}
+      \item{\code{overwrite}}{Logical; allow replacing an existing entry of the same
+name (or the existing protocol).}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The Report object, invisibly.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Report-remove"></a>}}
+\if{latex}{\out{\hypertarget{method-Report-remove}{}}}
+\subsection{\code{Report$remove()}}{
+  Remove an object from one of the Report's private fields.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Report$remove(field, name = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{field}}{One of \code{"..protocol"}, \code{"..datasets"} or
+\code{"..data_analytics"}.}
+      \item{\code{name}}{Name of the entry to remove. Not used for
+\code{"..protocol"}.}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    The Report object, invisibly.
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Report-get_quarto_params"></a>}}
+\if{latex}{\out{\hypertarget{method-Report-get_quarto_params}{}}}
+\subsection{\code{Report$get_quarto_params()}}{
+  Get Quarto parameters for rendering. Extends the Document
+  parameters with the Report's protocol parameters (if a protocol is
+  set) and counts of datasets and data analytics objects.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Report$get_quarto_params()}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A named list of parameters to pass to Quarto rendering.
   }
 }
 

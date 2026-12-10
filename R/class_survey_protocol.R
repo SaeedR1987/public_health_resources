@@ -127,26 +127,20 @@ SurveyProtocol <- R6::R6Class(
     #' @param sampling_frame Optional data frame to initialise the
     #'   \code{\link{SamplingFrame}} with.  When \code{NULL} (default), an empty
     #'   \code{SamplingFrame} is created.
-    #' @param reference_doc_filename Optional document template filename/path.
-    #' @param reference_ppt_filename Optional PowerPoint template filename/path.
     #' @return A new SurveyProtocol object
     initialize = function(
       assessment_title = NULL,
       country_name = NULL,
       month_year = NULL,
       framework_type = "none",
-      sampling_frame = NULL,
-      reference_doc_filename = NULL,
-      reference_ppt_filename = NULL
+      sampling_frame = NULL
     ) {
       origin <- "SurveyProtocol$initialize"
       super$initialize(
         assessment_title = assessment_title,
         country_name = country_name,
         month_year = month_year,
-        framework_type = framework_type,
-        reference_doc_filename = reference_doc_filename,
-        reference_ppt_filename = reference_ppt_filename
+        framework_type = framework_type
       )
       private$..touch(
         log = TRUE,
