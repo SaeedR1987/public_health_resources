@@ -1,8 +1,10 @@
 #' Document R6 Class
 #'
 #' @description
-#' Subclass of \code{\link{Asset}} that provides shared DOCX handling
-#' helpers for protocol/report-like classes.
+#' Subclass of \code{\link{Asset}} that provides shared Quarto document
+#' generation helpers for protocol/report-like classes. The documents a class
+#' can produce are defined by the private \code{..document_registry}, which
+#' subclasses extend or override.
 #'
 #' @importFrom R6 R6Class
 #' @export
@@ -10,27 +12,10 @@ Document <- R6::R6Class(
   "Document",
   inherit = Asset,
   public = list(
-    #' @field reference_doc_filename Optional template filename/path used to
-    #'   initialize \code{document}.
-    reference_doc_filename = NULL,
-
-    #' @field reference_ppt_filename Optional template filename/path used to
-    #'   initialize \code{powerpoint}.
-    reference_ppt_filename = NULL,
-
     #' @description
-    #' Create a new Document object with optional Word and PowerPoint template
-    #' filenames.
-    #'
-    #' @param reference_doc_filename Optional character path or filename of a
-    #'   Word template used to initialize \code{reference_doc_filename}.
-    #' @param reference_ppt_filename Optional character path or filename of a
-    #'   PowerPoint template used to initialize \code{reference_ppt_filename}.
+    #' Create a new Document object.
     #' @return A new Document object.
-    initialize = function(
-      reference_doc_filename = NULL,
-      reference_ppt_filename = NULL
-    ) {
+    initialize = function() {
       super$initialize()
 
       private$..touch(
@@ -39,9 +24,6 @@ Document <- R6::R6Class(
         name = "Document$initialize",
         message = private$..phr_txt("Starting initialization of Document.")
       )
-
-      self$reference_doc_filename <- private$..default_template_filenames()
-      self$reference_ppt_filename <- private$..default_ppt_template_filenames()
 
       private$..touch(
         log = TRUE,
@@ -52,50 +34,73 @@ Document <- R6::R6Class(
 
       invisible(self)
     },
+
     #' @description
-    #' Generate a Word document using Quarto with template substitution.
+    #' Generate a document using Quarto.
     #'
-    #' This method renders a Quarto template with specified parameters to
-    #' produce a Word document output.
+    #' The \code{type} selects an entry of the private
+    #' \code{..document_registry}, which defines the \code{.qmd} template and
+    #' the output format (\code{"docx"} or \code{"pptx"}). Word documents are
+    #' rendered with Quarto \code{execute_params}; PowerPoint documents have
+    #' double-brace placeholders substituted before rendering.
     #'
-    #' @param output_file Character output path for the rendered document.
-    #' @param template_file Character path to the Quarto template file. If NULL,
-    #'   uses "quarto_doc_template.qmd" from package resources.
+    #' @param type Character. Name of a document type in the registry. If
+    #'   \code{NULL}, the first registered type is used.
+    #' @param output_file Character output path. If \code{NULL}, defaults to
+    #'   \code{"document_report.<ext>"}.
+    #' @param template_file Optional character path to a Quarto template that
+    #'   overrides the registry template.
     #' @param params Named list of parameters to substitute in the template.
-    #' @param open Logical indicating whether to open the output in a browser.
+    #' @param content Character string of Markdown content, used by
+    #'   PowerPoint templates.
+    #' @param open Logical indicating whether to open the output.
     #' @return Invisibly returns \code{self}.
     generate_quarto_doc = function(
-      output_file = "document_report.docx",
+      type = NULL,
+      output_file = NULL,
       template_file = NULL,
       params = list(),
+      content = "",
       open = FALSE
     ) {
       origin <- "Document$generate_quarto_doc"
+      registry <- private$..document_registry()
+
+      if (is.null(type)) type <- names(registry)[1]
+      phrutils::phr_assert(
+        is.character(type) && length(type) == 1 && type %in% names(registry),
+        message = private$..phr_txt(
+          "type must be one of: {paste(names(registry), collapse = ', ')}."
+        ),
+        origin = origin
+      )
+      entry <- registry[[type]]
+      if (is.null(output_file)) {
+        output_file <- paste0("document_report.", entry$format)
+      }
 
       private$..touch(
         log = TRUE,
         touch = FALSE,
         name = origin,
-        message = private$..phr_txt("Starting Quarto Word document generation to {output_file}.")
+        message = private$..phr_txt("Starting Quarto '{type}' generation to {output_file}.")
       )
 
       # Step 1: Resolve template path
       result <- private$..phr_try_step(
         {
           if (is.null(template_file)) {
-            template_file <- private$..default_word_template_path()
+            template_file <- private$..resolve_template_path(entry$template)
           }
-
           if (!file.exists(template_file)) {
             phrutils::phr_error(
               private$..phr_txt("Quarto template file not found: {template_file}"),
               origin = origin
             )
           }
-
           template_file
         },
-        step = private$..phr_txt("Resolving Quarto Word template"),
+        step = private$..phr_txt("Resolving Quarto template"),
         hint = private$..phr_txt("Check that the template file exists.")
       )
       if (phrutils::phr_failed(result)) {
@@ -104,63 +109,16 @@ Document <- R6::R6Class(
       }
       template_file <- result
 
-      # Step 2: Build parameters
+      # Step 2: Render
       result <- private$..phr_try_step(
         {
-          default_params <- list(
-            title = "Document Report",
-            author = "Author",
-            date = format(Sys.Date(), "%Y-%m-%d")
-          )
-
-          all_params <- modifyList(default_params, self$get_quarto_params())
-          all_params <- modifyList(all_params, params)
-
-          # Keep only params declared in YAML
-          declared_params <- names(
-            rmarkdown::yaml_front_matter(template_file)$params
-          )
-          all_params[names(all_params) %in% declared_params]
-        },
-        step = private$..phr_txt("Building Quarto parameters"),
-        hint = private$..phr_txt("Check the params argument and the template YAML front matter.")
-      )
-      if (phrutils::phr_failed(result)) {
-        private$..touch(log = TRUE, touch = FALSE, name = paste0(origin, "[build_params]"), display = TRUE, message = result$error, level = "error")
-        phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
-      }
-      all_params <- result
-
-      private$..touch(
-        log = TRUE,
-        touch = FALSE,
-        name = paste0(origin, "[build_params]"),
-        message = private$..phr_txt("Prepared {length(all_params)} Quarto parameter(s).")
-      )
-
-      # Step 3: Render and move output
-      result <- private$..phr_try_step(
-        {
-          quarto::quarto_render(
-            input = template_file,
-            output_file = basename(output_file),
-            output_format = "docx",
-            execute_params = all_params
-          )
-
-          rendered_file <- file.path(
-            dirname(template_file),
-            basename(output_file)
-          )
-          if (
-            normalizePath(rendered_file, mustWork = FALSE) !=
-              normalizePath(output_file, mustWork = FALSE)
-          ) {
-            file.copy(rendered_file, output_file, overwrite = TRUE)
+          if (identical(entry$format, "pptx")) {
+            private$..render_pptx(template_file, output_file, params, content)
+          } else {
+            private$..render_docx(template_file, output_file, params)
           }
-          TRUE
         },
-        step = private$..phr_txt("Rendering Quarto Word document"),
+        step = private$..phr_txt("Rendering Quarto document"),
         hint = private$..phr_txt("Check that Quarto is installed and the template renders.")
       )
       if (phrutils::phr_failed(result)) {
@@ -179,157 +137,12 @@ Document <- R6::R6Class(
         log = TRUE,
         touch = FALSE,
         name = origin,
-        message = private$..phr_txt("Quarto Word document saved to {output_file}.")
+        message = private$..phr_txt("Quarto '{type}' saved to {output_file}.")
       )
 
       invisible(self)
     },
 
-    #' @description
-    #' Generate a PowerPoint presentation using Quarto with template substitution.
-    #'
-    #' This method renders a Quarto template with specified parameters to
-    #' produce a PowerPoint presentation output.
-    #'
-    #' @param output_file Character output path for the rendered presentation.
-    #' @param template_file Character path to the Quarto template file. If NULL,
-    #'   uses "quarto_ppt_template.qmd" from package resources.
-    #' @param params Named list of parameters to substitute in the template.
-    #' @param content Character string containing the main presentation content
-    #'   (Markdown formatted).
-    #' @param open Logical indicating whether to open the output in a browser.
-    #' @return Invisibly returns \code{self}.
-    generate_quarto_ppt = function(
-      output_file = "presentation_report.pptx",
-      template_file = NULL,
-      params = list(),
-      content = "",
-      open = FALSE
-    ) {
-      origin <- "Document$generate_quarto_ppt"
-
-      private$..touch(
-        log = TRUE,
-        touch = FALSE,
-        name = origin,
-        message = private$..phr_txt("Starting Quarto PowerPoint generation to {output_file}.")
-      )
-
-      # Step 1: Resolve and read template
-      result <- private$..phr_try_step(
-        {
-          if (is.null(template_file)) {
-            template_file <- system.file(
-              "resources",
-              "quarto_ppt_template.qmd",
-              package = "phr"
-            )
-          }
-          if (!nzchar(template_file) || !file.exists(template_file)) {
-            template_file <- file.path(
-              "inst",
-              "resources",
-              "quarto_ppt_template.qmd"
-            )
-          }
-          if (!file.exists(template_file)) {
-            phrutils::phr_error(
-              private$..phr_txt("Quarto template file not found: {template_file}"),
-              origin = origin
-            )
-          }
-
-          list(
-            template_file = template_file,
-            template_text = paste(readLines(template_file), collapse = "\n")
-          )
-        },
-        step = private$..phr_txt("Resolving Quarto PowerPoint template"),
-        hint = private$..phr_txt("Check that the template file exists.")
-      )
-      if (phrutils::phr_failed(result)) {
-        private$..touch(log = TRUE, touch = FALSE, name = paste0(origin, "[resolve_template]"), display = TRUE, message = result$error, level = "error")
-        phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
-      }
-      template_text <- result$template_text
-
-      # Step 2: Substitute parameters and render
-      result <- private$..phr_try_step(
-        {
-          default_params <- list(
-            title = "Presentation Report",
-            author = "Author",
-            date = format(Sys.Date(), "%Y-%m-%d"),
-            reference_doc = "null",
-            content = ""
-          )
-
-          all_params <- modifyList(default_params, params)
-          all_params$content <- content
-
-          for (param_name in names(all_params)) {
-            pattern <- paste0("\\{\\{", param_name, "\\}\\}")
-            replacement <- as.character(all_params[[param_name]])
-            template_text <- gsub(
-              pattern,
-              replacement,
-              template_text,
-              fixed = FALSE
-            )
-          }
-
-          temp_qmd <- tempfile(fileext = ".qmd")
-          writeLines(template_text, temp_qmd)
-
-          quarto::quarto_render(
-            input = temp_qmd,
-            output_file = basename(output_file),
-            output_format = "pptx"
-          )
-
-          rendered_file <- file.path(
-            dirname(temp_qmd),
-            basename(output_file)
-          )
-          if (
-            normalizePath(rendered_file, mustWork = FALSE) !=
-              normalizePath(output_file, mustWork = FALSE)
-          ) {
-            file.copy(rendered_file, output_file, overwrite = TRUE)
-          }
-          length(all_params)
-        },
-        step = private$..phr_txt("Rendering Quarto PowerPoint presentation"),
-        hint = private$..phr_txt("Check that Quarto is installed and the template renders.")
-      )
-      if (phrutils::phr_failed(result)) {
-        private$..touch(log = TRUE, touch = FALSE, name = paste0(origin, "[render]"), display = TRUE, message = result$error, level = "error")
-        phrutils::phr_error(message = result$error, origin = origin, hint = result$hint)
-      }
-
-      private$..touch(
-        log = TRUE,
-        touch = FALSE,
-        name = paste0(origin, "[render]"),
-        message = private$..phr_txt("Substituted {result} template parameter(s) and rendered presentation.")
-      )
-
-      phrutils::phr_message(
-        private$..phr_txt("Quarto presentation saved to: {output_file}"),
-        origin = origin
-      )
-
-      if (isTRUE(open)) utils::browseURL(output_file)
-
-      private$..touch(
-        log = TRUE,
-        touch = FALSE,
-        name = origin,
-        message = private$..phr_txt("Quarto presentation saved to {output_file}.")
-      )
-
-      invisible(self)
-    },
     #' @description Get Quarto parameters for rendering.
     #' @return A named list of parameters to pass to Quarto rendering.
     get_quarto_params = function() {
@@ -346,45 +159,102 @@ Document <- R6::R6Class(
   ),
 
   private = list(
-    # @description
-    # Resolve the default Quarto Word template path.
-    #
-    # @return Character scalar giving the resolved path to the default Word
-    #   Quarto template.
-    #
+    # @field ..document_registry Named list of document types this class can
+    # generate. Each entry is a list with `template` (a .qmd file in
+    # inst/resources) and `format` ("docx" or "pptx"). Subclasses extend
+    # or override it, e.g. with modifyList(super$..document_registry(), ...).
     # @keywords internal
-    ..default_word_template_path = function() {
-      template_file <- "quarto_doc_revised_template.qmd"
-
-      template_path <- system.file(
-        "resources",
-        template_file,
-        package = "phr"
+    ..document_registry = function() {
+      list(
+        word = list(template = "quarto_doc_template.qmd", format = "docx"),
+        powerpoint = list(template = "quarto_ppt_template.qmd", format = "pptx")
       )
+    },
 
-      if (!nzchar(template_path) || !file.exists(template_path)) {
-        template_path <- file.path(
-          "inst",
-          "resources",
-          template_file
+    # @description Resolve a registry template filename to a path.
+    # @keywords internal
+    ..resolve_template_path = function(template) {
+      path <- system.file("resources", template, package = "phr")
+      if (!nzchar(path) || !file.exists(path)) {
+        path <- file.path("inst", "resources", template)
+      }
+      path
+    },
+
+    # @description Render a Word template via Quarto execute_params.
+    # @keywords internal
+    ..render_docx = function(template_file, output_file, params) {
+      default_params <- list(
+        title = "Document Report",
+        author = "Author",
+        date = format(Sys.Date(), "%Y-%m-%d")
+      )
+      all_params <- modifyList(default_params, self$get_quarto_params())
+      all_params <- modifyList(all_params, params)
+
+      # Keep only params declared in YAML
+      declared_params <- names(
+        rmarkdown::yaml_front_matter(template_file)$params
+      )
+      all_params <- all_params[names(all_params) %in% declared_params]
+
+      quarto::quarto_render(
+        input = template_file,
+        output_file = basename(output_file),
+        output_format = "docx",
+        execute_params = all_params
+      )
+      private$..move_rendered(dirname(template_file), output_file)
+    },
+
+    # @description Render a PowerPoint template by placeholder substitution.
+    # @keywords internal
+    ..render_pptx = function(template_file, output_file, params, content) {
+      template_text <- paste(readLines(template_file), collapse = "\n")
+
+      default_params <- list(
+        title = "Presentation Report",
+        author = "Author",
+        date = format(Sys.Date(), "%Y-%m-%d"),
+        reference_doc = "null",
+        content = ""
+      )
+      all_params <- modifyList(default_params, params)
+      all_params$content <- content
+
+      for (param_name in names(all_params)) {
+        template_text <- gsub(
+          paste0("\\{\\{", param_name, "\\}\\}"),
+          as.character(all_params[[param_name]]),
+          template_text,
+          fixed = FALSE
         )
       }
 
-      template_path
-    },
-    # @description Return default template filename candidates.
-    # @return Character vector of template filenames.
-    # @keywords internal
-    ..default_template_filenames = function() {
-      c("reach_tor_template.docx", "protocol_report_template.docx")
+      temp_qmd <- tempfile(fileext = ".qmd")
+      writeLines(template_text, temp_qmd)
+
+      quarto::quarto_render(
+        input = temp_qmd,
+        output_file = basename(output_file),
+        output_format = "pptx"
+      )
+      private$..move_rendered(dirname(temp_qmd), output_file)
     },
 
-    # @description Return default PowerPoint template filename candidates.
-    # @return Character vector of template filenames.
+    # @description Copy a rendered file to the requested output path.
     # @keywords internal
-    ..default_ppt_template_filenames = function() {
-      c("protocol_report_template.pptx")
+    ..move_rendered = function(render_dir, output_file) {
+      rendered_file <- file.path(render_dir, basename(output_file))
+      if (
+        normalizePath(rendered_file, mustWork = FALSE) !=
+          normalizePath(output_file, mustWork = FALSE)
+      ) {
+        file.copy(rendered_file, output_file, overwrite = TRUE)
+      }
+      TRUE
     },
+
     # @description Sanitize a data frame for Quarto rendering by replacing
     # missing values with type-appropriate defaults.
     # @param df A data frame to sanitize.

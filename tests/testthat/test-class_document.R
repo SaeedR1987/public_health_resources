@@ -1,19 +1,25 @@
 library(testthat)
 
-test_that("Document initializes with inherited metadata and default templates", {
+test_that("Document initializes with inherited metadata and a document registry", {
   document <- suppressMessages(Document$new())
 
   suppressWarnings(suppressMessages({
     expect_s3_class(document$metadata$created_datetime, "POSIXct")
     expect_s3_class(document$metadata$modified_datetime, "POSIXct")
-    expect_equal(
-      document$reference_doc_filename,
-      c("reach_tor_template.docx", "protocol_report_template.docx")
+    expect_setequal(
+      names(document$.__enclos_env__$private$..document_registry()),
+      c("word", "powerpoint")
     )
-    expect_equal(
-      document$reference_ppt_filename,
-      c("protocol_report_template.pptx")
-    )
+  }))
+})
+
+test_that("Protocol and Report extend the Document registry", {
+  protocol <- suppressWarnings(suppressMessages(Protocol$new()))
+  report <- suppressWarnings(suppressMessages(Report$new()))
+
+  suppressWarnings(suppressMessages({
+    expect_true("tor" %in% names(protocol$.__enclos_env__$private$..document_registry()))
+    expect_true("report" %in% names(report$.__enclos_env__$private$..document_registry()))
   }))
 })
 
@@ -38,19 +44,15 @@ test_that("Document validates missing Quarto template files", {
     "testthat",
     "missing-quarto-doc-template.qmd"
   )
-  missing_ppt_template <- file.path(
-    "tests",
-    "testthat",
-    "missing-quarto-ppt-template.qmd"
-  )
 
   suppressWarnings(suppressMessages({
     expect_error(
-      document$generate_quarto_doc(template_file = missing_doc_template)
+      document$generate_quarto_doc(type = "word", template_file = missing_doc_template)
     )
     expect_error(
-      document$generate_quarto_ppt(template_file = missing_ppt_template)
+      document$generate_quarto_doc(type = "powerpoint", template_file = missing_doc_template)
     )
+    expect_error(document$generate_quarto_doc(type = "not_a_type"))
   }))
 })
 

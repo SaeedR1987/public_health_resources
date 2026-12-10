@@ -150,7 +150,6 @@ placeholder table of \code{NA} values when it has not been populated.}
   <li><span class="pkg-link" data-pkg="phr" data-topic="Asset" data-id="set"><a href='../../phr/html/Asset.html#method-Asset-set'><code>Asset$set()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Asset" data-id="sync_state"><a href='../../phr/html/Asset.html#method-Asset-sync_state'><code>Asset$sync_state()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Document" data-id="generate_quarto_doc"><a href='../../phr/html/Document.html#method-Document-generate_quarto_doc'><code>Document$generate_quarto_doc()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="phr" data-topic="Document" data-id="generate_quarto_ppt"><a href='../../phr/html/Document.html#method-Document-generate_quarto_ppt'><code>Document$generate_quarto_ppt()</code></a></span></li>
 </ul>
 </details>}}
 \if{html}{\out{<hr>}}
@@ -164,9 +163,7 @@ placeholder table of \code{NA} values when it has not been populated.}
   assessment_title = NULL,
   country_name = NULL,
   month_year = NULL,
-  framework_type = "none",
-  reference_doc_filename = NULL,
-  reference_ppt_filename = NULL
+  framework_type = "none"
 )}
     \if{html}{\out{</div>}}
   }
@@ -179,10 +176,6 @@ placeholder table of \code{NA} values when it has not been populated.}
       \item{\code{framework_type}}{Character. Type of framework to initialise.  Must be
 one of \code{"none"} (creates a generic \code{\link{Framework}} object) or
 \code{"ana"} (creates an \code{\link{ANAFramework}} object).}
-      \item{\code{reference_doc_filename}}{Optional document template filename/path
-passed to \code{Document$initialize()}.}
-      \item{\code{reference_ppt_filename}}{Optional PowerPoint template filename/path
-passed to \code{Document$initialize()}.}
     }
     \if{html}{\out{</div>}}
   }

@@ -410,7 +410,6 @@ currently available in the held \code{SamplingFrame}, when present.}
   <li><span class="pkg-link" data-pkg="phr" data-topic="Asset" data-id="set"><a href='../../phr/html/Asset.html#method-Asset-set'><code>Asset$set()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Asset" data-id="sync_state"><a href='../../phr/html/Asset.html#method-Asset-sync_state'><code>Asset$sync_state()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Document" data-id="generate_quarto_doc"><a href='../../phr/html/Document.html#method-Document-generate_quarto_doc'><code>Document$generate_quarto_doc()</code></a></span></li>
-  <li><span class="pkg-link" data-pkg="phr" data-topic="Document" data-id="generate_quarto_ppt"><a href='../../phr/html/Document.html#method-Document-generate_quarto_ppt'><code>Document$generate_quarto_ppt()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Protocol" data-id="add_tools"><a href='../../phr/html/Protocol.html#method-Protocol-add_tools'><code>Protocol$add_tools()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Protocol" data-id="get_dap_table"><a href='../../phr/html/Protocol.html#method-Protocol-get_dap_table'><code>Protocol$get_dap_table()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="phr" data-topic="Protocol" data-id="get_issues"><a href='../../phr/html/Protocol.html#method-Protocol-get_issues'><code>Protocol$get_issues()</code></a></span></li>
@@ -432,9 +431,7 @@ currently available in the held \code{SamplingFrame}, when present.}
   country_name = NULL,
   month_year = NULL,
   framework_type = "none",
-  sampling_frame = NULL,
-  reference_doc_filename = NULL,
-  reference_ppt_filename = NULL
+  sampling_frame = NULL
 )}
     \if{html}{\out{</div>}}
   }
@@ -449,8 +446,6 @@ currently available in the held \code{SamplingFrame}, when present.}
       \item{\code{sampling_frame}}{Optional data frame to initialise the
 \code{\link{SamplingFrame}} with.  When \code{NULL} (default), an empty
 \code{SamplingFrame} is created.}
-      \item{\code{reference_doc_filename}}{Optional document template filename/path.}
-      \item{\code{reference_ppt_filename}}{Optional PowerPoint template filename/path.}
     }
     \if{html}{\out{</div>}}
   }
