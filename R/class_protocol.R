@@ -898,7 +898,7 @@ Protocol <- R6::R6Class(
           self$get(
             field = "tools",
             role = role,
-            member = ".selected_indicator_codes",
+            member = "..selected_indicator_codes",
             update_modified = FALSE
           ),
           error = function(e) character(0)
@@ -1139,7 +1139,7 @@ Protocol <- R6::R6Class(
           self$get(
             field = "tools",
             name = tn,
-            member = ".selected_indicator_codes",
+            member = "..selected_indicator_codes",
             update_modified = FALSE
           ),
           error = function(e) character(0)
