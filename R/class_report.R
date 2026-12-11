@@ -164,7 +164,7 @@ Report <- R6::R6Class(
       utils::modifyList(
         super$..document_registry(),
         list(
-          report = list(template = "quarto_doc_template.qmd", format = "docx")
+          report = list(template = "quarto_doc_template.qmd", package = "phr", format = "docx")
         )
       )
     },

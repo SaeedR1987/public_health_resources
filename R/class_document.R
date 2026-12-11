@@ -39,9 +39,12 @@ Document <- R6::R6Class(
     #' Generate a document using Quarto.
     #'
     #' The \code{type} selects an entry of the private
-    #' \code{..document_registry}, which defines the \code{.qmd} template and
-    #' the output format (\code{"docx"} or \code{"pptx"}). Word documents are
-    #' rendered with Quarto \code{execute_params}; PowerPoint documents have
+    #' \code{..document_registry}. Each entry defines the \code{.qmd}
+    #' \code{template}, the \code{package} whose \code{inst/resources} folder
+    #' holds it, and the output \code{format} (e.g. \code{"docx"},
+    #' \code{"pptx"}, \code{"html"}). Documents are rendered with Quarto
+    #' \code{execute_params}; data frame params are saved to temporary
+    #' \code{.rds} files and passed as file paths. PowerPoint documents have
     #' double-brace placeholders substituted before rendering.
     #'
     #' @param type Character. Name of a document type in the registry. If
@@ -90,7 +93,10 @@ Document <- R6::R6Class(
       result <- private$..phr_try_step(
         {
           if (is.null(template_file)) {
-            template_file <- private$..resolve_template_path(entry$template)
+            template_file <- private$..resolve_template_path(
+              entry$template,
+              package = entry$package %||% "phr"
+            )
           }
           if (!file.exists(template_file)) {
             phrutils::phr_error(
@@ -112,11 +118,13 @@ Document <- R6::R6Class(
       # Step 2: Render
       result <- private$..phr_try_step(
         {
-          if (identical(entry$format, "pptx")) {
-            private$..render_pptx(template_file, output_file, params, content)
-          } else {
-            private$..render_docx(template_file, output_file, params)
-          }
+          private$..render(
+            template_file = template_file,
+            output_file = output_file,
+            params = params,
+            output_format = entry$format,
+            content = content
+          )
         },
         step = private$..phr_txt("Rendering Quarto document"),
         hint = private$..phr_txt("Check that Quarto is installed and the template renders.")
@@ -160,48 +168,71 @@ Document <- R6::R6Class(
 
   private = list(
     # @field ..document_registry Named list of document types this class can
-    # generate. Each entry is a list with `template` (a .qmd file in
-    # inst/resources) and `format` ("docx" or "pptx"). Subclasses extend
-    # or override it, e.g. with modifyList(super$..document_registry(), ...).
+    # generate. Each entry is a list with `template` (a .qmd file in the
+    # inst/resources folder of `package`), `package` (the package holding the
+    # template) and `format` (the Quarto output format, e.g. "docx", "pptx",
+    # "html"). Subclasses extend or override it, e.g. with
+    # modifyList(super$..document_registry(), ...).
     # @keywords internal
     ..document_registry = function() {
       list(
-        word = list(template = "quarto_doc_template.qmd", format = "docx"),
-        powerpoint = list(template = "quarto_ppt_template.qmd", format = "pptx")
+        word = list(template = "quarto_doc_template.qmd", package = "phr", format = "docx"),
+        powerpoint = list(template = "quarto_ppt_template.qmd", package = "phr", format = "pptx")
       )
     },
 
-    # @description Resolve a registry template filename to a path.
+    # @description Resolve a registry template filename to a path in the
+    # inst/resources folder of `package`.
     # @keywords internal
-    ..resolve_template_path = function(template) {
-      path <- system.file("resources", template, package = "phr")
+    ..resolve_template_path = function(template, package = "phr") {
+      path <- system.file("resources", template, package = package)
       if (!nzchar(path) || !file.exists(path)) {
         path <- file.path("inst", "resources", template)
       }
       path
     },
 
-    # @description Render a Word template via Quarto execute_params.
+    # @description Render a Quarto template to `output_format`. PowerPoint
+    # templates have double-brace placeholders substituted; every other format
+    # is rendered with Quarto execute_params. Data frame params are written to
+    # temporary .rds files and passed as file paths (Quarto params only carry
+    # plain YAML values).
     # @keywords internal
-    ..render_docx = function(template_file, output_file, params) {
+    ..render = function(template_file, output_file, params, output_format, content = "") {
+      if (identical(output_format, "pptx")) {
+        return(private$..render_pptx(template_file, output_file, params, content))
+      }
+
       default_params <- list(
         title = "Document Report",
         author = "Author",
         date = format(Sys.Date(), "%Y-%m-%d")
       )
       all_params <- modifyList(default_params, self$get_quarto_params())
-      all_params <- modifyList(all_params, params)
+      all_params[names(params)] <- params
 
       # Keep only params declared in YAML
       declared_params <- names(
         rmarkdown::yaml_front_matter(template_file)$params
       )
       all_params <- all_params[names(all_params) %in% declared_params]
+      all_params <- Filter(Negate(is.null), all_params)
+
+      rds_dir <- tempfile("quarto_params_")
+      dir.create(rds_dir)
+      on.exit(unlink(rds_dir, recursive = TRUE), add = TRUE)
+      for (nm in names(all_params)) {
+        if (is.data.frame(all_params[[nm]])) {
+          rds_file <- file.path(rds_dir, paste0(nm, ".rds"))
+          saveRDS(all_params[[nm]], rds_file)
+          all_params[[nm]] <- rds_file
+        }
+      }
 
       quarto::quarto_render(
         input = template_file,
         output_file = basename(output_file),
-        output_format = "docx",
+        output_format = output_format,
         execute_params = all_params
       )
       private$..move_rendered(dirname(template_file), output_file)

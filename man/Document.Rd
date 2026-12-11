@@ -60,9 +60,12 @@ subclasses extend or override.
   Generate a document using Quarto.
 
 The \code{type} selects an entry of the private
-\code{..document_registry}, which defines the \code{.qmd} template and
-the output format (\code{"docx"} or \code{"pptx"}). Word documents are
-rendered with Quarto \code{execute_params}; PowerPoint documents have
+\code{..document_registry}. Each entry defines the \code{.qmd}
+\code{template}, the \code{package} whose \code{inst/resources} folder
+holds it, and the output \code{format} (e.g. \code{"docx"},
+\code{"pptx"}, \code{"html"}). Documents are rendered with Quarto
+\code{execute_params}; data frame params are saved to temporary
+\code{.rds} files and passed as file paths. PowerPoint documents have
 double-brace placeholders substituted before rendering.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
