@@ -23,6 +23,30 @@ test_that("Protocol and Report extend the Document registry", {
   }))
 })
 
+test_that("Document registry entries define template, package and format", {
+  document <- suppressMessages(Document$new())
+  protocol <- suppressWarnings(suppressMessages(Protocol$new()))
+  report <- suppressWarnings(suppressMessages(Report$new()))
+
+  suppressWarnings(suppressMessages({
+    for (obj in list(document, protocol, report)) {
+      registry <- obj$.__enclos_env__$private$..document_registry()
+      for (entry in registry) {
+        expect_setequal(names(entry), c("template", "package", "format"))
+      }
+    }
+  }))
+})
+
+test_that("Document resolves templates from the registry package", {
+  document <- suppressMessages(Document$new())
+  resolve <- document$.__enclos_env__$private$..resolve_template_path
+
+  suppressWarnings(suppressMessages({
+    expect_true(file.exists(resolve("quarto_doc_template.qmd", package = "phr")))
+  }))
+})
+
 test_that("Document exposes R version through active binding and quarto params", {
   document <- suppressMessages(Document$new())
   params <- suppressWarnings(suppressMessages(document$get_quarto_params()))
