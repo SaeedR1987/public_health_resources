@@ -462,7 +462,10 @@ SamplingFrame <- R6::R6Class(
         "cluster",
         "systematic_even",
         "systematic_proportional",
-        "purposive"
+        "purposive",
+        "exhaustive",
+        "sentinel_pps",
+        "sentinel_purposive"
       )
       phrutils::phr_assert(
         method_site %in% valid_methods_site,
@@ -471,6 +474,16 @@ SamplingFrame <- R6::R6Class(
         ),
         origin = origin
       )
+
+      # CBS designs: sentinel PPS draws like a PPS cluster sample, sentinel
+      # purposive leaves selection to the user, exhaustive selects every PSU.
+      if (method_site == "sentinel_pps") method_site <- "cluster"
+      if (method_site == "sentinel_purposive") method_site <- "purposive"
+      if (method_site == "exhaustive") {
+        frame$sampled_psu <- as.character(seq_len(nrow(frame)))
+        frame$allocated_sample <- NA_real_
+        return(frame)
+      }
 
       if (method_site == "simple_random_even") {
         if (method_hh == "rlc") {

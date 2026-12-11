@@ -241,7 +241,10 @@ Sample <- R6::R6Class(
         "cluster",
         "systematic_even",
         "systematic_proportional",
-        "purposive"
+        "purposive",
+        "exhaustive",
+        "sentinel_pps",
+        "sentinel_purposive"
       )
       phrutils::phr_assert(
         sampling_method_site %in% site_selection_methods,
