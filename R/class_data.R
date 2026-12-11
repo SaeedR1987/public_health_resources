@@ -2137,26 +2137,29 @@ Data <- R6::R6Class(
     # -- Schemas (moved from public) --
 
     # @field ..default_variable_schema_filename Default file name for variable schema xlsx file
-    # Should be a two element character vector with the folder and filename.
+    # Should be a character vector with the folder, filename and named `package`.
     # @keywords internal
     ..default_variable_schema_filename = c(
       "resources",
-      "variable_schema_data_household_template.xlsx"
+      "variable_schema_data_household_template.xlsx",
+      package = "phr"
     ),
 
     # @field ..default_dependency_schema_filename Default file name for dependency schema xlsx file
-    # Should be a two element character vector with the folder and filename.
+    # Should be a character vector with the folder, filename and named `package`.
     # @keywords internal
     ..default_dependency_schema_filename = c(
       "resources",
-      "dependency_schema_data_household_template.xlsx"
+      "dependency_schema_data_household_template.xlsx",
+      package = "phr"
     ),
 
     # @field ..default_indicator_schema_filename Named list of presentation-ready value labels
     # @keywords internal
     ..default_indicator_schema_filename = c(
       "resources",
-      "indicator_schema_data_household_template.xlsx"
+      "indicator_schema_data_household_template.xlsx",
+      package = "phr"
     ),
 
     # @field ..variable_schema Variable schema with types and allowed values.
@@ -2345,8 +2348,9 @@ Data <- R6::R6Class(
     # through `phrutils::phr_warning()`.
     #
     # @param filename A list or character vector of arguments passed to
-    #   [system.file()] identifying the schema file to load from the package
-    #   resources.
+    #   [system.file()] identifying the schema file to load, e.g.
+    #   `c("resources", "file.xlsx", package = "pkg")`. The `package` element
+    #   defaults to `"phr"` when absent.
     # @param target_field A character string giving the name of the field or
     #   active binding where the validated schema should be stored via
     #   `self$set()`.
@@ -2376,15 +2380,12 @@ Data <- R6::R6Class(
       private$..phr_try(
         {
 
+          sys_args <- as.list(filename)
+          if (!"package" %in% names(sys_args)) sys_args$package <- "phr"
+
           df_schema <- tryCatch(
             readxl::read_xlsx(
-              do.call(
-                system.file,
-                c(
-                  as.list(filename),
-                  package = "phr"
-                )
-              )
+              do.call(system.file, sys_args)
             ),
             error = function(e) {
 
