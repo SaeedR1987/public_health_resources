@@ -190,7 +190,8 @@ IndividualData <- R6::R6Class(
     # @keywords internal
     ..default_variable_schema_filename = c(
       "resources",
-      "variable_schema_data_individual_roster_template.xlsx"
+      "variable_schema_data_individual_roster_template.xlsx",
+      package = "phr"
     ),
 
     # @field ..default_dependency_schema_filename Default file name for dependency schema xlsx file
@@ -198,7 +199,8 @@ IndividualData <- R6::R6Class(
     # @keywords internal
     ..default_dependency_schema_filename = c(
       "resources",
-      "dependency_schema_data_individual_roster_template.xlsx"
+      "dependency_schema_data_individual_roster_template.xlsx",
+      package = "phr"
     ),
 
     # @field ..value_label Named list of presentation-ready value labels
@@ -206,7 +208,8 @@ IndividualData <- R6::R6Class(
     # @keywords internal
     ..default_indicator_schema_filename = c(
       "resources",
-      "indicator_schema_data_individual_roster_template.xlsx"
+      "indicator_schema_data_individual_roster_template.xlsx",
+      package = "phr"
     ),
 
     # Post-Validation Hook for Individual Data

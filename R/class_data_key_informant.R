@@ -65,17 +65,20 @@ KeyInformantData <- R6::R6Class(
 
     ..default_variable_schema_filename = c(
       "resources",
-      "variable_schema_data_key_informant_template.xlsx"
+      "variable_schema_data_key_informant_template.xlsx",
+      package = "phr"
     ),
 
     ..default_dependency_schema_filename = c(
       "resources",
-      "dependency_schema_data_key_informant_template.xlsx"
+      "dependency_schema_data_key_informant_template.xlsx",
+      package = "phr"
     ),
 
     ..default_indicator_schema_filename = c(
       "resources",
-      "indicator_schema_data_key_informant_template.xlsx"
+      "indicator_schema_data_key_informant_template.xlsx",
+      package = "phr"
     ),
 
     ..analytics_registry = function() {
