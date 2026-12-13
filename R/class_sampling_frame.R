@@ -362,8 +362,8 @@ SamplingFrame <- R6::R6Class(
             }
             if ("allocated_sample" %in% names(out)) out$allocated_sample <- NA_real_
           }
-          self$drawn_sample <- NULL
-          self$drawn_sample_full <- NULL
+          self$set(field = "drawn_sample", value = NULL)
+          self$set(field = "drawn_sample_full", value = NULL)
         },
         step = "Clearing sample",
         hint = "Check that frame is a data frame."
@@ -430,6 +430,11 @@ SamplingFrame <- R6::R6Class(
     }
   ),
   private = list(
+    # Fields settable via `set()`, extending the parent list.
+    ..additional_set_fields = function() {
+      c(super$..additional_set_fields(), "drawn_sample", "drawn_sample_full")
+    },
+
     # @description Apply a sampling method to a frame.
     # @param frame Data frame sampling frame.
     # @param method_site Character scalar site sampling method name.
