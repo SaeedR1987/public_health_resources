@@ -117,9 +117,8 @@ Sample <- R6::R6Class(
     #' @param total_households Numeric total number of households (default: NA).
     #' @param sampling_method_site Character site sampling method (required).
     #' @param sampling_method_hh Character household sampling method.
-    #' @param n_psu Numeric number of primary sampling units (default: NA).
+    #' @param n_psu Numeric number of primary sampling units (sites/clusters) to select (default: NA).
     #' @param cluster_size Numeric cluster size (default: NA).
-    #' @param n_sites Numeric number of sites (default: NA).
     #' @param pop_indicator Character population indicator (default: "General").
     #' @param pop_expected_prevalence Numeric expected prevalence for population (default: NA).
     #' @param pop_precision Numeric precision for population (default: NA).
@@ -169,7 +168,6 @@ Sample <- R6::R6Class(
       sampling_method_hh = NULL,
       n_psu = NA_real_,
       cluster_size = NA_real_,
-      n_sites = NA_real_,
       pop_indicator = "General",
       pop_expected_prevalence = NA_real_,
       pop_precision = NA_real_,
@@ -254,16 +252,6 @@ Sample <- R6::R6Class(
         origin = "Sample$add_stratum"
       )
 
-      # if (sampling_method_site %in% site_selection_methods) {
-      #   phrutils::phr_assert(
-      #     !is.null(n_sites) && !is.na(n_sites),
-      #     message = private$..phr_txt(
-      #       "n_sites is required for sampling_method '{sampling_method_site}'."
-      #     ),
-      #     origin = "Sample$add_stratum"
-      #   )
-      # }
-
       # Default household sampling method if NULL or missing
       if (is.null(sampling_method_hh) || is.na(sampling_method_hh)) {
         sampling_method_hh <- "simple_random"
@@ -308,7 +296,6 @@ Sample <- R6::R6Class(
         sampling_method_hh = hh_method,
         n_psu = as.numeric(n_psu),
         cluster_size = as.numeric(cluster_size),
-        n_sites = as.numeric(n_sites),
         pop_indicator = pop_indicator,
         pop_expected_prevalence = as.numeric(pop_expected_prevalence),
         pop_precision = as.numeric(pop_precision),

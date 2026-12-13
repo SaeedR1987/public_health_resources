@@ -7,7 +7,7 @@
 draw_sample_psu_systematic_rlc_even(
   frame,
   sample_size,
-  n_sites,
+  n_psu,
   cluster_size = 3,
   seed = 42
 )
@@ -18,7 +18,7 @@ draw_sample_psu_systematic_rlc_even(
 \item{sample_size}{Integer. Total household sample size (used to derive
 \code{n_clusters = ceiling(sample_size / cluster_size)}).}
 
-\item{n_sites}{Integer. Number of sites (PSUs) to select. Required.}
+\item{n_psu}{Integer. Number of sites (PSUs) to select. Required.}
 
 \item{cluster_size}{Integer. Households per cluster (default \code{3}).}
 
@@ -29,9 +29,9 @@ draw_sample_psu_systematic_rlc_even(
   columns added. PSUs outside the pre-selected sites receive \code{NA}.
 }
 \description{
-First selects \code{n_sites} primary sampling units via systematic random
+First selects \code{n_psu} primary sampling units via systematic random
 sampling. Then allocates \code{ceiling(sample_size / cluster_size)} cluster
-slots evenly across those pre-selected sites. \code{n_sites} must be
+slots evenly across those pre-selected sites. \code{n_psu} must be
 provided.
 }
 \details{

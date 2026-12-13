@@ -7,7 +7,7 @@
 draw_sample_psu_srs_rlc_proportional(
   frame,
   sample_size,
-  n_sites,
+  n_psu,
   cluster_size = 3,
   seed = 42
 )
@@ -20,7 +20,7 @@ distributed across the selected sites.}
 \item{sample_size}{Integer. Total household sample size (used to derive
 \code{n_clusters = ceiling(sample_size / cluster_size)}).}
 
-\item{n_sites}{Integer. Number of sites (PSUs) to select. Required.}
+\item{n_psu}{Integer. Number of sites (PSUs) to select. Required.}
 
 \item{cluster_size}{Integer. Households per cluster (default \code{3}).}
 
@@ -31,12 +31,12 @@ distributed across the selected sites.}
   columns added. PSUs outside the pre-selected sites receive \code{NA}.
 }
 \description{
-First selects \code{n_sites} primary sampling units using simple random
+First selects \code{n_psu} primary sampling units using simple random
 sampling (SRS, without replacement). Then allocates
 \code{ceiling(sample_size / cluster_size)} cluster slots across those
 pre-selected sites \strong{proportional to population size} when a
 \code{population_size} column is present and sums to a positive value;
-otherwise slots are distributed evenly. \code{n_sites} must be provided.
+otherwise slots are distributed evenly. \code{n_psu} must be provided.
 }
 \details{
 Reserve clusters (RC) are drawn at the cluster-allocation stage: 3 RC when

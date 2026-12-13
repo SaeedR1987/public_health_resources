@@ -264,7 +264,7 @@ draw_sample_psu_srs_proportional <- function(
       alloc <- allocate_slots_to_sites(
         sub_sizes = sub_sizes,
         n_total = sample_size,
-        n_sites = n_psu
+        n_psu = n_psu
       )
 
       frame$allocated_sample[main_idx] <- alloc
@@ -346,7 +346,7 @@ draw_sample_psu_proportional <- function(frame, sample_size, seed = 42) {
 #' interleaved with the main slots: 3 RC when \code{n_clusters <= 10}, 4 when
 #' \code{10 < n_clusters <= 20}, and 5 when \code{n_clusters > 20}.
 #'
-#' Requires a \code{population_size} column.  \code{n_sites} does not apply —
+#' Requires a \code{population_size} column.  \code{n_psu} does not apply —
 #' all eligible PSUs participate.
 #'
 #' @param frame Data frame. Eligible PSUs with a \code{population_size} column.
@@ -396,7 +396,7 @@ draw_sample_psu_proportional_rlc <- function(
         origin = origin
       )
 
-      n_sites <- nrow(frame)
+      n_psu <- nrow(frame)
       n_clusters <- ceiling(sample_size / cluster_size)
       n_reserve <- n_reserve_clusters(n_clusters)
       n_total <- n_clusters + n_reserve
@@ -405,9 +405,9 @@ draw_sample_psu_proportional_rlc <- function(
       slot_alloc <- allocate_slots_to_sites(
         frame$population_size,
         n_total,
-        n_sites
+        n_psu
       )
-      selected_sites <- seq_len(n_sites)
+      selected_sites <- seq_len(n_psu)
 
       labels <- assign_reserve_labels(n_total, n_reserve, seed)
 
@@ -510,12 +510,12 @@ draw_sample_psu_pps_cluster <- function(
   )
 }
 
-# Allocate n_total cluster slots across n_sites using Hamilton's
+# Allocate n_total cluster slots across n_psu using Hamilton's
 # largest-remainder method when population sizes are available (sum > 0),
 # otherwise distribute evenly.
-# sub_sizes: numeric vector of length n_sites (population sizes for selected sites).
-# Returns an integer vector of length n_sites with slot counts.
-allocate_slots_to_sites <- function(sub_sizes, n_total, n_sites) {
+# sub_sizes: numeric vector of length n_psu (population sizes for selected sites).
+# Returns an integer vector of length n_psu with slot counts.
+allocate_slots_to_sites <- function(sub_sizes, n_total, n_psu) {
   total_pop <- sum(sub_sizes, na.rm = TRUE)
   if (!is.na(total_pop) && total_pop > 0) {
     exact_alloc <- sub_sizes / total_pop * n_total
@@ -528,9 +528,9 @@ allocate_slots_to_sites <- function(sub_sizes, n_total, n_sites) {
         slot_alloc[frac_idx[seq_len(slot_rem)]] + 1L
     }
   } else {
-    base <- n_total %/% n_sites
-    slot_rem <- n_total %% n_sites
-    slot_alloc <- rep(base, n_sites)
+    base <- n_total %/% n_psu
+    slot_rem <- n_total %% n_psu
+    slot_alloc <- rep(base, n_psu)
     if (slot_rem > 0L) {
       slot_alloc[seq_len(slot_rem)] <- slot_alloc[seq_len(slot_rem)] + 1L
     }
@@ -549,12 +549,12 @@ assign_slots_to_frame <- function(
   labels,
   cluster_size
 ) {
-  n_sites <- length(selected_sites)
+  n_psu <- length(selected_sites)
   frame$sampled_psu <- NA_character_
   frame$allocated_sample <- NA_real_
 
   cursor <- 1L
-  for (sub_i in seq_len(n_sites)) {
+  for (sub_i in seq_len(n_psu)) {
     k <- slot_alloc[sub_i]
     if (k == 0L) {
       next
@@ -575,13 +575,13 @@ assign_slots_to_frame <- function(
 
 #' Draw PSUs using random location cluster (RLC) sampling
 #'
-#' First selects \code{n_sites} primary sampling units using PPS sampling
+#' First selects \code{n_psu} primary sampling units using PPS sampling
 #' (proportional-to-size, without replacement via \code{pps::ppswor}).  Then
 #' distributes \code{ceiling(sample_size / cluster_size)} cluster slots
 #' \strong{evenly} across those pre-selected sites (Hamilton largest-remainder
 #' method on equal weights, i.e. simple floor + remainder distribution).
 #' Requires a \code{population_size} column (needed for the PPS site-selection
-#' step) and \code{n_sites} must be provided.
+#' step) and \code{n_psu} must be provided.
 #'
 #' Reserve clusters (RC) are drawn at the cluster-allocation stage: 3 RC when
 #' \code{n_clusters <= 10}, 4 when \code{10 < n_clusters <= 20}, and 5 when
@@ -592,7 +592,7 @@ assign_slots_to_frame <- function(
 #' @param frame Data frame. Eligible PSUs with a \code{population_size} column.
 #' @param sample_size Integer. Total household sample size (used to derive
 #'   \code{n_clusters = ceiling(sample_size / cluster_size)}).
-#' @param n_sites Integer. Number of sites (PSUs) to pre-select with PPS
+#' @param n_psu Integer. Number of sites (PSUs) to pre-select with PPS
 #'   before the cluster allocation step.  Required.
 #' @param cluster_size Integer. Households per cluster (default \code{3}).
 #' @param seed Integer. Random seed for reproducibility (default \code{42}).
@@ -606,7 +606,7 @@ assign_slots_to_frame <- function(
 draw_sample_psu_rlc <- function(
   frame,
   sample_size,
-  n_sites,
+  n_psu,
   cluster_size = 3,
   seed = 42
 ) {
@@ -633,37 +633,37 @@ draw_sample_psu_rlc <- function(
         origin = origin
       )
       phrutils::phr_assert(
-        !is.null(n_sites) && !is.na(n_sites) && n_sites > 0,
+        !is.null(n_psu) && !is.na(n_psu) && n_psu > 0,
         message = phr_txt(
-          "n_sites is required and must be a positive integer for the rlc method."
+          "n_psu is required and must be a positive integer for the rlc method."
         ),
         origin = origin
       )
 
       n_available <- nrow(frame)
-      if (n_sites > n_available) {
+      if (n_psu > n_available) {
         phrutils::phr_warning(
           message = phr_txt(
-            "n_sites ({n_sites}) exceeds available PSUs ({n_available}). Using all available PSUs."
+            "n_psu ({n_psu}) exceeds available PSUs ({n_available}). Using all available PSUs."
           ),
           origin = origin
         )
-        n_sites <- n_available
+        n_psu <- n_available
       }
 
-      # Step 1: Pre-select n_sites PSUs using PPS without replacement (Brewer's method)
+      # Step 1: Pre-select n_psu PSUs using PPS without replacement (Brewer's method)
       set.seed(seed)
       sizes <- frame$population_size
-      selected_sites <- pps::ppswr(sizes, n_sites) # integer indices into frame
+      selected_sites <- pps::ppswr(sizes, n_psu) # integer indices into frame
 
       # Step 2: Distribute n_total cluster slots evenly across the selected sites.
       n_clusters <- ceiling(sample_size / cluster_size)
       n_reserve <- n_reserve_clusters(n_clusters)
       n_total <- n_clusters + n_reserve
 
-      base <- n_total %/% n_sites
-      slot_rem <- n_total %% n_sites
-      slot_alloc <- rep(base, n_sites)
+      base <- n_total %/% n_psu
+      slot_rem <- n_total %% n_psu
+      slot_alloc <- rep(base, n_psu)
       if (slot_rem > 0L) {
         slot_alloc[seq_len(slot_rem)] <- slot_alloc[seq_len(slot_rem)] + 1L
       }
@@ -697,12 +697,12 @@ draw_sample_psu_rlc <- function(
 
 #' Draw PSUs using simple-random-selection RLC sampling
 #'
-#' First selects \code{n_sites} primary sampling units using simple random
+#' First selects \code{n_psu} primary sampling units using simple random
 #' sampling (SRS, without replacement). Then allocates
 #' \code{ceiling(sample_size / cluster_size)} cluster slots across those
 #' pre-selected sites \strong{proportional to population size} when a
 #' \code{population_size} column is present and sums to a positive value;
-#' otherwise slots are distributed evenly. \code{n_sites} must be provided.
+#' otherwise slots are distributed evenly. \code{n_psu} must be provided.
 #'
 #' Reserve clusters (RC) are drawn at the cluster-allocation stage: 3 RC when
 #' \code{n_clusters <= 10}, 4 when \code{10 < n_clusters <= 20}, and 5 when
@@ -713,7 +713,7 @@ draw_sample_psu_rlc <- function(
 #'   distributed across the selected sites.
 #' @param sample_size Integer. Total household sample size (used to derive
 #'   \code{n_clusters = ceiling(sample_size / cluster_size)}).
-#' @param n_sites Integer. Number of sites (PSUs) to select. Required.
+#' @param n_psu Integer. Number of sites (PSUs) to select. Required.
 #' @param cluster_size Integer. Households per cluster (default \code{3}).
 #' @param seed Integer. Random seed for reproducibility (default \code{42}).
 #' @return \code{frame} with \code{sampled_psu} and \code{allocated_sample}
@@ -722,7 +722,7 @@ draw_sample_psu_rlc <- function(
 draw_sample_psu_srs_rlc_proportional <- function(
     frame,
     sample_size,
-    n_sites,
+    n_psu,
     cluster_size = 3,
     seed = 42
 ) {
@@ -742,29 +742,29 @@ draw_sample_psu_srs_rlc_proportional <- function(
         origin = origin
       )
       phrutils::phr_assert(
-        !is.null(n_sites) && !is.na(n_sites) && n_sites > 0,
+        !is.null(n_psu) && !is.na(n_psu) && n_psu > 0,
         message = phr_txt(
-          "n_sites is required and must be a positive integer for the simple_random_rlc method."
+          "n_psu is required and must be a positive integer for the simple_random_rlc method."
         ),
         origin = origin
       )
 
       n_available <- nrow(frame)
-      if (n_sites > n_available) {
+      if (n_psu > n_available) {
         phrutils::phr_warning(
           message = phr_txt(
-            "n_sites ({n_sites}) exceeds available PSUs ({n_available}). Using all available PSUs."
+            "n_psu ({n_psu}) exceeds available PSUs ({n_available}). Using all available PSUs."
           ),
           origin = origin
         )
-        n_sites <- n_available
+        n_psu <- n_available
       }
 
-      # Step 1: Select n_sites PSUs using SRS without replacement
+      # Step 1: Select n_psu PSUs using SRS without replacement
       set.seed(seed)
       selected_sites <- sort(sample(
         seq_len(n_available),
-        n_sites,
+        n_psu,
         replace = FALSE
       ))
 
@@ -774,13 +774,13 @@ draw_sample_psu_srs_rlc_proportional <- function(
       sub_sizes <- if ("population_size" %in% names(frame)) {
         frame$population_size[selected_sites]
       } else {
-        rep(0L, n_sites)
+        rep(0L, n_psu)
       }
 
       n_clusters <- ceiling(sample_size / cluster_size)
       n_reserve <- n_reserve_clusters(n_clusters)
       n_total <- n_clusters + n_reserve
-      slot_alloc <- allocate_slots_to_sites(sub_sizes, n_total, n_sites)
+      slot_alloc <- allocate_slots_to_sites(sub_sizes, n_total, n_psu)
 
       labels <- assign_reserve_labels(n_total, n_reserve, seed)
 
@@ -800,10 +800,10 @@ draw_sample_psu_srs_rlc_proportional <- function(
 
 #' Draw PSUs using simple-random-selection RLC sampling
 #'
-#' First selects \code{n_sites} primary sampling units using simple random
+#' First selects \code{n_psu} primary sampling units using simple random
 #' sampling (SRS, without replacement).  Then allocates
 #' \code{ceiling(sample_size / cluster_size)} cluster slots across those
-#' pre-selected sites evenly. \code{n_sites} must be provided.
+#' pre-selected sites evenly. \code{n_psu} must be provided.
 #'
 #' Reserve clusters (RC) are drawn at the cluster-allocation stage: 3 RC when
 #' \code{n_clusters <= 10}, 4 when \code{10 < n_clusters <= 20}, and 5 when
@@ -812,7 +812,7 @@ draw_sample_psu_srs_rlc_proportional <- function(
 #' @param frame Data frame. Eligible PSUs.
 #' @param sample_size Integer. Total household sample size (used to derive
 #'   \code{n_clusters = ceiling(sample_size / cluster_size)}).
-#' @param n_sites Integer. Number of sites (PSUs) to select.  Required.
+#' @param n_psu Integer. Number of sites (PSUs) to select.  Required.
 #' @param cluster_size Integer. Households per cluster (default \code{3}).
 #' @param seed Integer. Random seed for reproducibility (default \code{42}).
 #' @return \code{frame} with \code{sampled_psu} and \code{allocated_sample}
@@ -821,7 +821,7 @@ draw_sample_psu_srs_rlc_proportional <- function(
 draw_sample_psu_srs_rlc_even <- function(
   frame,
   sample_size,
-  n_sites,
+  n_psu,
   cluster_size = 3,
   seed = 42
 ) {
@@ -841,29 +841,29 @@ draw_sample_psu_srs_rlc_even <- function(
         origin = origin
       )
       phrutils::phr_assert(
-        !is.null(n_sites) && !is.na(n_sites) && n_sites > 0,
+        !is.null(n_psu) && !is.na(n_psu) && n_psu > 0,
         message = phr_txt(
-          "n_sites is required and must be a positive integer for the simple_random_rlc method."
+          "n_psu is required and must be a positive integer for the simple_random_rlc method."
         ),
         origin = origin
       )
 
       n_available <- nrow(frame)
-      if (n_sites > n_available) {
+      if (n_psu > n_available) {
         phrutils::phr_warning(
           message = phr_txt(
-            "n_sites ({n_sites}) exceeds available PSUs ({n_available}). Using all available PSUs."
+            "n_psu ({n_psu}) exceeds available PSUs ({n_available}). Using all available PSUs."
           ),
           origin = origin
         )
-        n_sites <- n_available
+        n_psu <- n_available
       }
 
-      # Step 1: Select n_sites PSUs using SRS without replacement
+      # Step 1: Select n_psu PSUs using SRS without replacement
       set.seed(seed)
       selected_sites <- sort(sample(
         seq_len(n_available),
-        n_sites,
+        n_psu,
         replace = FALSE
       ))
 
@@ -872,8 +872,8 @@ draw_sample_psu_srs_rlc_even <- function(
       n_reserve <- n_reserve_clusters(n_clusters)
       n_total <- n_clusters + n_reserve
 
-      slot_alloc <- rep(floor(n_total / n_sites), n_sites)
-      remainder <- n_total %% n_sites
+      slot_alloc <- rep(floor(n_total / n_psu), n_psu)
+      remainder <- n_total %% n_psu
       if (remainder > 0) {
         slot_alloc[seq_len(remainder)] <- slot_alloc[seq_len(remainder)] + 1
       }
@@ -896,11 +896,11 @@ draw_sample_psu_srs_rlc_even <- function(
 
 #' Draw PSUs using systematic-random-selection RLC sampling
 #'
-#' First selects \code{n_sites} primary sampling units via systematic random
+#' First selects \code{n_psu} primary sampling units via systematic random
 #' sampling.  Then allocates \code{ceiling(sample_size / cluster_size)} cluster
 #' slots across those pre-selected sites \strong{proportional to population
 #' size} when a \code{population_size} column is present and sums to a positive
-#' value; otherwise slots are distributed evenly.  \code{n_sites} must be
+#' value; otherwise slots are distributed evenly.  \code{n_psu} must be
 #' provided.
 #'
 #' Reserve clusters (RC) are drawn at the cluster-allocation stage: 3 RC when
@@ -912,7 +912,7 @@ draw_sample_psu_srs_rlc_even <- function(
 #'   distributed across the selected sites.
 #' @param sample_size Integer. Total household sample size (used to derive
 #'   \code{n_clusters = ceiling(sample_size / cluster_size)}).
-#' @param n_sites Integer. Number of sites (PSUs) to select.  Required.
+#' @param n_psu Integer. Number of sites (PSUs) to select.  Required.
 #' @param cluster_size Integer. Households per cluster (default \code{3}).
 #' @param seed Integer. Random seed for reproducibility (default \code{42}).
 #' @return \code{frame} with \code{sampled_psu} and \code{allocated_sample}
@@ -921,7 +921,7 @@ draw_sample_psu_srs_rlc_even <- function(
 draw_sample_psu_systematic_rlc_proportional <- function(
   frame,
   sample_size,
-  n_sites,
+  n_psu,
   cluster_size = 3,
   seed = 42
 ) {
@@ -941,32 +941,32 @@ draw_sample_psu_systematic_rlc_proportional <- function(
         origin = origin
       )
       phrutils::phr_assert(
-        !is.null(n_sites) && !is.na(n_sites) && n_sites > 0,
+        !is.null(n_psu) && !is.na(n_psu) && n_psu > 0,
         message = phr_txt(
-          "n_sites is required and must be a positive integer for the systematic_rlc method."
+          "n_psu is required and must be a positive integer for the systematic_rlc method."
         ),
         origin = origin
       )
 
       n_available <- nrow(frame)
-      if (n_sites > n_available) {
+      if (n_psu > n_available) {
         phrutils::phr_warning(
           message = phr_txt(
-            "n_sites ({n_sites}) exceeds available PSUs ({n_available}). Using all available PSUs."
+            "n_psu ({n_psu}) exceeds available PSUs ({n_available}). Using all available PSUs."
           ),
           origin = origin
         )
-        n_sites <- n_available
+        n_psu <- n_available
       }
 
-      # Step 1: Select n_sites PSUs using systematic random sampling
+      # Step 1: Select n_psu PSUs using systematic random sampling
       set.seed(seed)
-      interval <- n_available / n_sites
+      interval <- n_available / n_psu
       random_start <- sample(seq_len(max(1L, round(interval))), 1)
       selected_sites <- round(seq(
         random_start,
         by = interval,
-        length.out = n_sites
+        length.out = n_psu
       ))
       selected_sites <- pmin(selected_sites, n_available)
 
@@ -976,12 +976,12 @@ draw_sample_psu_systematic_rlc_proportional <- function(
       sub_sizes <- if ("population_size" %in% names(frame)) {
         frame$population_size[selected_sites]
       } else {
-        rep(0L, n_sites)
+        rep(0L, n_psu)
       }
       n_clusters <- ceiling(sample_size / cluster_size)
       n_reserve <- n_reserve_clusters(n_clusters)
       n_total <- n_clusters + n_reserve
-      slot_alloc <- allocate_slots_to_sites(sub_sizes, n_total, n_sites)
+      slot_alloc <- allocate_slots_to_sites(sub_sizes, n_total, n_psu)
 
       labels <- assign_reserve_labels(n_total, n_reserve, seed)
 
@@ -1001,9 +1001,9 @@ draw_sample_psu_systematic_rlc_proportional <- function(
 
 #' Draw PSUs using systematic-random-selection RLC sampling
 #'
-#' First selects \code{n_sites} primary sampling units via systematic random
+#' First selects \code{n_psu} primary sampling units via systematic random
 #' sampling. Then allocates \code{ceiling(sample_size / cluster_size)} cluster
-#' slots evenly across those pre-selected sites. \code{n_sites} must be
+#' slots evenly across those pre-selected sites. \code{n_psu} must be
 #' provided.
 #'
 #' Reserve clusters (RC) are drawn at the cluster-allocation stage: 3 RC when
@@ -1013,7 +1013,7 @@ draw_sample_psu_systematic_rlc_proportional <- function(
 #' @param frame Data frame. Eligible PSUs.
 #' @param sample_size Integer. Total household sample size (used to derive
 #'   \code{n_clusters = ceiling(sample_size / cluster_size)}).
-#' @param n_sites Integer. Number of sites (PSUs) to select. Required.
+#' @param n_psu Integer. Number of sites (PSUs) to select. Required.
 #' @param cluster_size Integer. Households per cluster (default \code{3}).
 #' @param seed Integer. Random seed for reproducibility (default \code{42}).
 #' @return \code{frame} with \code{sampled_psu} and \code{allocated_sample}
@@ -1022,7 +1022,7 @@ draw_sample_psu_systematic_rlc_proportional <- function(
 draw_sample_psu_systematic_rlc_even <- function(
     frame,
     sample_size,
-    n_sites,
+    n_psu,
     cluster_size = 3,
     seed = 42
 ) {
@@ -1042,32 +1042,32 @@ draw_sample_psu_systematic_rlc_even <- function(
         origin = origin
       )
       phrutils::phr_assert(
-        !is.null(n_sites) && !is.na(n_sites) && n_sites > 0,
+        !is.null(n_psu) && !is.na(n_psu) && n_psu > 0,
         message = phr_txt(
-          "n_sites is required and must be a positive integer for the systematic_rlc method."
+          "n_psu is required and must be a positive integer for the systematic_rlc method."
         ),
         origin = origin
       )
 
       n_available <- nrow(frame)
-      if (n_sites > n_available) {
+      if (n_psu > n_available) {
         phrutils::phr_warning(
           message = phr_txt(
-            "n_sites ({n_sites}) exceeds available PSUs ({n_available}). Using all available PSUs."
+            "n_psu ({n_psu}) exceeds available PSUs ({n_available}). Using all available PSUs."
           ),
           origin = origin
         )
-        n_sites <- n_available
+        n_psu <- n_available
       }
 
-      # Step 1: Select n_sites PSUs using systematic random sampling
+      # Step 1: Select n_psu PSUs using systematic random sampling
       set.seed(seed)
-      interval <- n_available / n_sites
+      interval <- n_available / n_psu
       random_start <- sample(seq_len(max(1L, round(interval))), 1)
       selected_sites <- round(seq(
         random_start,
         by = interval,
-        length.out = n_sites
+        length.out = n_psu
       ))
       selected_sites <- pmin(selected_sites, n_available)
 
@@ -1076,8 +1076,8 @@ draw_sample_psu_systematic_rlc_even <- function(
       n_reserve <- n_reserve_clusters(n_clusters)
       n_total <- n_clusters + n_reserve
 
-      slot_alloc <- rep(floor(n_total / n_sites), n_sites)
-      remainder <- n_total %% n_sites
+      slot_alloc <- rep(floor(n_total / n_psu), n_psu)
+      remainder <- n_total %% n_psu
       if (remainder > 0) {
         slot_alloc[seq_len(remainder)] <-
           slot_alloc[seq_len(remainder)] + 1
@@ -1101,17 +1101,17 @@ draw_sample_psu_systematic_rlc_even <- function(
 
 #' Draw PSUs using systematic random sampling
 #'
-#' Selects \code{n_sites} PSUs systematically (population size is ignored).
+#' Selects \code{n_psu} PSUs systematically (population size is ignored).
 #' The sampling interval is \code{n_available / n_total} and a random start
 #' is drawn uniformly from \code{1} to \code{round(interval)}.
 #'
-#' In addition to the \code{n_sites} main PSUs, reserve clusters (RC) are
-#' drawn in the same systematic pass: 3 RC when \code{n_sites <= 10}, 4 when
-#' \code{10 < n_sites <= 20}, and 5 when \code{n_sites > 20}.  Sequential
+#' In addition to the \code{n_psu} main PSUs, reserve clusters (RC) are
+#' drawn in the same systematic pass: 3 RC when \code{n_psu <= 10}, 4 when
+#' \code{10 < n_psu <= 20}, and 5 when \code{n_psu > 20}.  Sequential
 #' numbering continues across the RC positions.
 #'
 #' @param frame Data frame. Eligible PSUs.
-#' @param n_sites Integer. Number of main sites (PSUs) to select.
+#' @param n_psu Integer. Number of main sites (PSUs) to select.
 #' @param sample_size Integer. Total household sample size to allocate evenly
 #'   across selected main PSUs.
 #' @param seed Integer. Random seed for reproducibility (default \code{42}).
@@ -1120,15 +1120,15 @@ draw_sample_psu_systematic_rlc_even <- function(
 #'   \code{"RC"} in \code{sampled_psu} and \code{NA} in
 #'   \code{allocated_sample}.
 #' @export
-draw_sample_psu_systematic_even <- function(frame, n_sites, sample_size, seed = 42) {
+draw_sample_psu_systematic_even <- function(frame, n_psu, sample_size, seed = 42) {
   origin <- "draw_sample_psu_systematic_even"
 
   phrutils::phr_try(
     {
       phrutils::phr_validate_dataframe(frame, origin = origin, soft = FALSE)
       phrutils::phr_assert(
-        n_sites > 0,
-        message = phr_txt("n_sites must be a positive integer."),
+        n_psu > 0,
+        message = phr_txt("n_psu must be a positive integer."),
         origin = origin
       )
       phrutils::phr_assert(
@@ -1139,22 +1139,22 @@ draw_sample_psu_systematic_even <- function(frame, n_sites, sample_size, seed = 
 
       set.seed(seed)
       n_available <- nrow(frame)
-      if (n_sites > n_available) {
+      if (n_psu > n_available) {
         phrutils::phr_warning(
           message = phr_txt(
-            "n_sites ({n_sites}) exceeds available PSUs ({n_available}). Using all available PSUs."
+            "n_psu ({n_psu}) exceeds available PSUs ({n_available}). Using all available PSUs."
           ),
           origin = origin
         )
-        n_sites <- n_available
+        n_psu <- n_available
       }
 
-      n_reserve <- n_reserve_clusters(n_sites)
-      n_total <- n_sites + n_reserve
+      n_reserve <- n_reserve_clusters(n_psu)
+      n_total <- n_psu + n_reserve
       if (n_total > n_available) {
         n_original_reserve <- n_reserve
-        n_reserve <- max(0L, n_available - n_sites)
-        n_total <- n_sites + n_reserve
+        n_reserve <- max(0L, n_available - n_psu)
+        n_total <- n_psu + n_reserve
         phrutils::phr_warning(
           message = phr_txt(
             "Only {n_reserve} reserve cluster(s) can be drawn (wanted {n_original_reserve}); frame has too few PSUs."
@@ -1182,8 +1182,8 @@ draw_sample_psu_systematic_even <- function(frame, n_sites, sample_size, seed = 
       # Allocate households to main (non-RC) PSUs only
       main_positions <- which(labels != "RC")
       main_sample_idx <- sample_idx[main_positions]
-      per_site <- floor(sample_size / n_sites)
-      remainder <- sample_size - per_site * n_sites
+      per_site <- floor(sample_size / n_psu)
+      remainder <- sample_size - per_site * n_psu
       frame$allocated_sample[main_sample_idx] <- per_site
       if (remainder > 0) {
         frame$allocated_sample[main_sample_idx[1]] <-
@@ -1199,20 +1199,20 @@ draw_sample_psu_systematic_even <- function(frame, n_sites, sample_size, seed = 
 
 #' Draw PSUs using systematic random sampling with proportional allocation
 #'
-#' Selects \code{n_sites} PSUs systematically (population size is ignored for
+#' Selects \code{n_psu} PSUs systematically (population size is ignored for
 #' site selection). The household sample is then allocated across selected
 #' main PSUs proportional to \code{population_size} when available and
 #' positive; otherwise allocation is distributed evenly.
 #'
-#' In addition to the \code{n_sites} main PSUs, reserve clusters (RC) are
-#' drawn in the same systematic pass: 3 RC when \code{n_sites <= 10}, 4 when
-#' \code{10 < n_sites <= 20}, and 5 when \code{n_sites > 20}. Sequential
+#' In addition to the \code{n_psu} main PSUs, reserve clusters (RC) are
+#' drawn in the same systematic pass: 3 RC when \code{n_psu <= 10}, 4 when
+#' \code{10 < n_psu <= 20}, and 5 when \code{n_psu > 20}. Sequential
 #' numbering continues across the RC positions.
 #'
 #' @param frame Data frame. Eligible PSUs. A \code{population_size} column
 #'   is optional; if absent or all-zero the household sample allocation is
 #'   evenly distributed across selected PSUs.
-#' @param n_sites Integer. Number of main sites (PSUs) to select.
+#' @param n_psu Integer. Number of main sites (PSUs) to select.
 #' @param sample_size Integer. Total household sample size to allocate.
 #' @param seed Integer. Random seed for reproducibility (default \code{42}).
 #' @return \code{frame} with \code{sampled_psu} and \code{allocated_sample}
@@ -1222,7 +1222,7 @@ draw_sample_psu_systematic_even <- function(frame, n_sites, sample_size, seed = 
 #' @export
 draw_sample_psu_systematic_proportional <- function(
     frame,
-    n_sites,
+    n_psu,
     sample_size,
     seed = 42
 ) {
@@ -1233,8 +1233,8 @@ draw_sample_psu_systematic_proportional <- function(
       phrutils::phr_validate_dataframe(frame, origin = origin, soft = FALSE)
 
       phrutils::phr_assert(
-        n_sites > 0,
-        message = phr_txt("n_sites must be a positive integer."),
+        n_psu > 0,
+        message = phr_txt("n_psu must be a positive integer."),
         origin = origin
       )
 
@@ -1248,23 +1248,23 @@ draw_sample_psu_systematic_proportional <- function(
 
       n_available <- nrow(frame)
 
-      if (n_sites > n_available) {
+      if (n_psu > n_available) {
         phrutils::phr_warning(
           message = phr_txt(
-            "n_sites ({n_sites}) exceeds available PSUs ({n_available}). Using all available PSUs."
+            "n_psu ({n_psu}) exceeds available PSUs ({n_available}). Using all available PSUs."
           ),
           origin = origin
         )
-        n_sites <- n_available
+        n_psu <- n_available
       }
 
-      n_reserve <- n_reserve_clusters(n_sites)
-      n_total <- n_sites + n_reserve
+      n_reserve <- n_reserve_clusters(n_psu)
+      n_total <- n_psu + n_reserve
 
       if (n_total > n_available) {
         n_original_reserve <- n_reserve
-        n_reserve <- max(0L, n_available - n_sites)
-        n_total <- n_sites + n_reserve
+        n_reserve <- max(0L, n_available - n_psu)
+        n_total <- n_psu + n_reserve
 
         phrutils::phr_warning(
           message = phr_txt(
@@ -1299,13 +1299,13 @@ draw_sample_psu_systematic_proportional <- function(
       sub_sizes <- if ("population_size" %in% names(frame)) {
         frame$population_size[main_sample_idx]
       } else {
-        rep(0L, n_sites)
+        rep(0L, n_psu)
       }
 
       alloc <- allocate_slots_to_sites(
         sub_sizes = sub_sizes,
         n_total = sample_size,
-        n_sites = n_sites
+        n_psu = n_psu
       )
 
       frame$allocated_sample[main_sample_idx] <- alloc

@@ -529,14 +529,12 @@ SurveyProtocol <- R6::R6Class(
           field_planning_table_df = self$.field_planning_table_df,
           n_psu = self$.n_psu,
           n_psu_cluster = self$.n_psu_cluster,
-          n_sites = self$.n_sites,
-          n_sites_srs_even = self$.n_sites_srs_even,
-          n_sites_srs_proportional = self$.n_sites_srs_proportional,
-          n_sites_systematic_even = self$.n_sites_systematic_even,
-          n_sites_systematic_proportional = self$.n_sites_systematic_proportional,
-          n_sites_exhaustive = self$.n_sites_exhaustive,
-          n_sites_cluster = self$.n_sites_cluster,
-          n_sites_purposive = self$.n_sites_purposive,
+          n_psu_srs_even = self$.n_psu_srs_even,
+          n_psu_srs_proportional = self$.n_psu_srs_proportional,
+          n_psu_systematic_even = self$.n_psu_systematic_even,
+          n_psu_systematic_proportional = self$.n_psu_systematic_proportional,
+          n_psu_exhaustive = self$.n_psu_exhaustive,
+          n_psu_purposive = self$.n_psu_purposive,
 
           cluster_size = self$.cluster_size,
           cluster_size_srs_even = self$.cluster_size_srs_even,
@@ -2134,25 +2132,8 @@ SurveyProtocol <- R6::R6Class(
       )
     },
 
-    #' @field .n_sites Active binding.
-    .n_sites = function(value) {
-      if (!missing(value)) {
-        return(invisible(FALSE))
-      }
-      st <- private$..sample_table_from_nested()
-      if (!is.data.frame(st) || !"n_sites" %in% names(st)) {
-        return(NULL)
-      }
-      vals <- as.numeric(st$n_sites)
-      vals <- vals[!is.na(vals)]
-      if (length(vals) == 0L) {
-        return(NULL)
-      }
-      sum(vals)
-    },
-
-    #' @field .n_sites_srs_even Active binding.
-    .n_sites_srs_even = function(value) {
+    #' @field .n_psu_srs_even Active binding.
+    .n_psu_srs_even = function(value) {
       if (!missing(value)) {
         return(invisible(FALSE))
       }
@@ -2160,7 +2141,7 @@ SurveyProtocol <- R6::R6Class(
       st <- private$..sample_table_from_nested()
 
       if (!is.data.frame(st) ||
-          !"n_sites" %in% names(st) ||
+          !"n_psu" %in% names(st) ||
           !"sampling_method_site" %in% names(st) ||
           !"stratum_name" %in% names(st)) {
         return("")
@@ -2175,14 +2156,14 @@ SurveyProtocol <- R6::R6Class(
       paste0(
         st$stratum_name,
         ": ",
-        st$n_sites,
+        st$n_psu,
         " sites",
         collapse = "; "
       )
     },
 
-    #' @field .n_sites_srs_proportional Active binding.
-    .n_sites_srs_proportional = function(value) {
+    #' @field .n_psu_srs_proportional Active binding.
+    .n_psu_srs_proportional = function(value) {
       if (!missing(value)) {
         return(invisible(FALSE))
       }
@@ -2190,7 +2171,7 @@ SurveyProtocol <- R6::R6Class(
       st <- private$..sample_table_from_nested()
 
       if (!is.data.frame(st) ||
-          !"n_sites" %in% names(st) ||
+          !"n_psu" %in% names(st) ||
           !"sampling_method_site" %in% names(st) ||
           !"stratum_name" %in% names(st)) {
         return("")
@@ -2205,14 +2186,14 @@ SurveyProtocol <- R6::R6Class(
       paste0(
         st$stratum_name,
         ": ",
-        st$n_sites,
+        st$n_psu,
         " sites",
         collapse = "; "
       )
     },
 
-    #' @field .n_sites_systematic_even Active binding.
-    .n_sites_systematic_even = function(value) {
+    #' @field .n_psu_systematic_even Active binding.
+    .n_psu_systematic_even = function(value) {
       if (!missing(value)) {
         return(invisible(FALSE))
       }
@@ -2220,7 +2201,7 @@ SurveyProtocol <- R6::R6Class(
       st <- private$..sample_table_from_nested()
 
       if (!is.data.frame(st) ||
-          !"n_sites" %in% names(st) ||
+          !"n_psu" %in% names(st) ||
           !"sampling_method_site" %in% names(st) ||
           !"stratum_name" %in% names(st)) {
         return("")
@@ -2235,14 +2216,14 @@ SurveyProtocol <- R6::R6Class(
       paste0(
         st$stratum_name,
         ": ",
-        st$n_sites,
+        st$n_psu,
         " sites",
         collapse = "; "
       )
     },
 
-    #' @field .n_sites_systematic_proportional Active binding.
-    .n_sites_systematic_proportional = function(value) {
+    #' @field .n_psu_systematic_proportional Active binding.
+    .n_psu_systematic_proportional = function(value) {
       if (!missing(value)) {
         return(invisible(FALSE))
       }
@@ -2250,7 +2231,7 @@ SurveyProtocol <- R6::R6Class(
       st <- private$..sample_table_from_nested()
 
       if (!is.data.frame(st) ||
-          !"n_sites" %in% names(st) ||
+          !"n_psu" %in% names(st) ||
           !"sampling_method_site" %in% names(st) ||
           !"stratum_name" %in% names(st)) {
         return("")
@@ -2265,14 +2246,14 @@ SurveyProtocol <- R6::R6Class(
       paste0(
         st$stratum_name,
         ": ",
-        st$n_sites,
+        st$n_psu,
         " sites",
         collapse = "; "
       )
     },
 
-    #' @field .n_sites_exhaustive Active binding.
-    .n_sites_exhaustive = function(value) {
+    #' @field .n_psu_exhaustive Active binding.
+    .n_psu_exhaustive = function(value) {
       if (!missing(value)) {
         return(invisible(FALSE))
       }
@@ -2280,7 +2261,7 @@ SurveyProtocol <- R6::R6Class(
       st <- private$..sample_table_from_nested()
 
       if (!is.data.frame(st) ||
-          !"n_sites" %in% names(st) ||
+          !"n_psu" %in% names(st) ||
           !"sampling_method_site" %in% names(st) ||
           !"stratum_name" %in% names(st)) {
         return("")
@@ -2295,14 +2276,14 @@ SurveyProtocol <- R6::R6Class(
       paste0(
         st$stratum_name,
         ": ",
-        st$n_sites,
+        st$n_psu,
         " sites",
         collapse = "; "
       )
     },
 
-    #' @field .n_sites_cluster Active binding.
-    .n_sites_cluster = function(value) {
+    #' @field .n_psu_purposive Active binding.
+    .n_psu_purposive = function(value) {
       if (!missing(value)) {
         return(invisible(FALSE))
       }
@@ -2310,37 +2291,7 @@ SurveyProtocol <- R6::R6Class(
       st <- private$..sample_table_from_nested()
 
       if (!is.data.frame(st) ||
-          !"n_sites" %in% names(st) ||
-          !"sampling_method_site" %in% names(st) ||
-          !"stratum_name" %in% names(st)) {
-        return("")
-      }
-
-      st <- st[st$sampling_method_site == "cluster", ]
-
-      if (nrow(st) == 0L) {
-        return("")
-      }
-
-      paste0(
-        st$stratum_name,
-        ": ",
-        st$n_sites,
-        " sites",
-        collapse = "; "
-      )
-    },
-
-    #' @field .n_sites_purposive Active binding.
-    .n_sites_purposive = function(value) {
-      if (!missing(value)) {
-        return(invisible(FALSE))
-      }
-
-      st <- private$..sample_table_from_nested()
-
-      if (!is.data.frame(st) ||
-          !"n_sites" %in% names(st) ||
+          !"n_psu" %in% names(st) ||
           !"sampling_method_site" %in% names(st) ||
           !"stratum_name" %in% names(st)) {
         return("")
@@ -2355,7 +2306,7 @@ SurveyProtocol <- R6::R6Class(
       paste0(
         st$stratum_name,
         ": ",
-        st$n_sites,
+        st$n_psu,
         " sites",
         collapse = "; "
       )
@@ -2399,7 +2350,7 @@ SurveyProtocol <- R6::R6Class(
       st <- st[st$sampling_method_site == "simple_random_even", ]
 
       vals <- suppressWarnings(
-        ceiling(as.numeric(st$Final_HH_Sample_Size) / as.numeric(st$n_sites))
+        ceiling(as.numeric(st$Final_HH_Sample_Size) / as.numeric(st$n_psu))
       )
 
       keep <- is.finite(vals)
@@ -2470,7 +2421,7 @@ SurveyProtocol <- R6::R6Class(
       st <- st[st$sampling_method_site == "systematic_even", ]
 
       vals <- suppressWarnings(
-        ceiling(as.numeric(st$Final_HH_Sample_Size) / as.numeric(st$n_sites))
+        ceiling(as.numeric(st$Final_HH_Sample_Size) / as.numeric(st$n_psu))
       )
 
       keep <- is.finite(vals)

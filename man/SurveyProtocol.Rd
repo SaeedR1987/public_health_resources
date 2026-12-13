@@ -346,21 +346,17 @@ currently available in the held \code{SamplingFrame}, when present.}
 
     \item{\code{.n_psu_cluster}}{Active binding.}
 
-    \item{\code{.n_sites}}{Active binding.}
+    \item{\code{.n_psu_srs_even}}{Active binding.}
 
-    \item{\code{.n_sites_srs_even}}{Active binding.}
+    \item{\code{.n_psu_srs_proportional}}{Active binding.}
 
-    \item{\code{.n_sites_srs_proportional}}{Active binding.}
+    \item{\code{.n_psu_systematic_even}}{Active binding.}
 
-    \item{\code{.n_sites_systematic_even}}{Active binding.}
+    \item{\code{.n_psu_systematic_proportional}}{Active binding.}
 
-    \item{\code{.n_sites_systematic_proportional}}{Active binding.}
+    \item{\code{.n_psu_exhaustive}}{Active binding.}
 
-    \item{\code{.n_sites_exhaustive}}{Active binding.}
-
-    \item{\code{.n_sites_cluster}}{Active binding.}
-
-    \item{\code{.n_sites_purposive}}{Active binding.}
+    \item{\code{.n_psu_purposive}}{Active binding.}
 
     \item{\code{.cluster_size}}{Active binding.}
 

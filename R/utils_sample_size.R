@@ -695,8 +695,9 @@ estimate_field_plan <- function(
 #'   \item \code{num_interview_per_enum_per_day} — estimated interviews per
 #'     enumerator per working day.
 #'   \item \code{num_days} — estimated number of data-collection days needed.
-#'   \item \code{n_psu} — number of PSUs required (\code{NA} for simple random
-#'     designs); written into the existing \code{n_psu} column.
+#'   \item \code{n_psu} — number of PSUs required (cluster designs only; a
+#'     user-supplied \code{n_psu} is kept for other designs); written into the
+#'     existing \code{n_psu} column.
 #'   \item \code{cluster_size} — cluster size (\code{NA} for simple random
 #'     designs); written into the existing \code{cluster_size} column.
 #' }
@@ -1016,7 +1017,10 @@ calculate_sample_size_strata_table <- function(sample_table) {
               i
             ] <- fp$num_interview_per_enum_per_day
             sample_table$num_days[i] <- fp$num_days
-            sample_table$n_psu[i] <- fp$num_psu_needed
+            # Only cluster designs derive n_psu; keep user-supplied values otherwise.
+            if (!is.na(fp$num_psu_needed)) {
+              sample_table$n_psu[i] <- fp$num_psu_needed
+            }
             sample_table$cluster_size[i] <- fp$psu_size
           }
         }

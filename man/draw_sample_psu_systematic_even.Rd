@@ -4,12 +4,12 @@
 \alias{draw_sample_psu_systematic_even}
 \title{Draw PSUs using systematic random sampling}
 \usage{
-draw_sample_psu_systematic_even(frame, n_sites, sample_size, seed = 42)
+draw_sample_psu_systematic_even(frame, n_psu, sample_size, seed = 42)
 }
 \arguments{
 \item{frame}{Data frame. Eligible PSUs.}
 
-\item{n_sites}{Integer. Number of main sites (PSUs) to select.}
+\item{n_psu}{Integer. Number of main sites (PSUs) to select.}
 
 \item{sample_size}{Integer. Total household sample size to allocate evenly
 across selected main PSUs.}
@@ -23,13 +23,13 @@ across selected main PSUs.}
   \code{allocated_sample}.
 }
 \description{
-Selects \code{n_sites} PSUs systematically (population size is ignored).
+Selects \code{n_psu} PSUs systematically (population size is ignored).
 The sampling interval is \code{n_available / n_total} and a random start
 is drawn uniformly from \code{1} to \code{round(interval)}.
 }
 \details{
-In addition to the \code{n_sites} main PSUs, reserve clusters (RC) are
-drawn in the same systematic pass: 3 RC when \code{n_sites <= 10}, 4 when
-\code{10 < n_sites <= 20}, and 5 when \code{n_sites > 20}.  Sequential
+In addition to the \code{n_psu} main PSUs, reserve clusters (RC) are
+drawn in the same systematic pass: 3 RC when \code{n_psu <= 10}, 4 when
+\code{10 < n_psu <= 20}, and 5 when \code{n_psu > 20}.  Sequential
 numbering continues across the RC positions.
 }

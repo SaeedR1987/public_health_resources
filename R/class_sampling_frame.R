@@ -163,7 +163,6 @@ SamplingFrame <- R6::R6Class(
       for (col in c(
         "n_psu",
         "cluster_size",
-        "n_sites",
         "Final_HH_Sample_Size"
       )) {
         if (!col %in% names(strata_table)) strata_table[[col]] <- NA_real_
@@ -220,7 +219,6 @@ SamplingFrame <- R6::R6Class(
               method_hh = st_params$method_hh,
               sample_size = st_params$sample_size,
               n_psu = st_params$n_psu,
-              n_sites = st_params$n_sites,
               cluster_size = st_params$cluster_size,
               seed = seed
             ),
@@ -299,7 +297,6 @@ SamplingFrame <- R6::R6Class(
             method_hh = st_params$method_hh,
             sample_size = st_params$sample_size,
             n_psu = st_params$n_psu,
-            n_sites = st_params$n_sites,
             cluster_size = st_params$cluster_size,
             seed = seed
           ),
@@ -438,8 +435,7 @@ SamplingFrame <- R6::R6Class(
     # @param method_site Character scalar site sampling method name.
     # @param method_hh Character scalar household sampling method name.
     # @param sample_size Integer sample size.
-    # @param n_psu Integer number of primary sampling units.
-    # @param n_sites Integer number of sites.
+    # @param n_psu Integer number of primary sampling units (sites/clusters) to select.
     # @param cluster_size Integer cluster size.
     # @param seed Integer random seed.
     # @return Data frame with sampled PSUs and allocated sample columns.
@@ -450,7 +446,6 @@ SamplingFrame <- R6::R6Class(
       method_hh,
       sample_size,
       n_psu,
-      n_sites,
       cluster_size,
       seed
     ) {
@@ -488,9 +483,9 @@ SamplingFrame <- R6::R6Class(
       if (method_site == "simple_random_even") {
         if (method_hh == "rlc") {
           phrutils::phr_assert(
-            !is.null(n_sites) && !is.na(n_sites),
+            !is.null(n_psu) && !is.na(n_psu),
             message = private$..phr_txt(
-              "n_sites is required for the 'simple_random_rlc' method — set the 'n_sites' column in the strata table."
+              "n_psu is required for the 'simple_random_rlc' method — set the 'n_psu' column in the strata table."
             ),
             origin = origin
           )
@@ -499,23 +494,23 @@ SamplingFrame <- R6::R6Class(
           } else {
             3L
           }
-          draw_sample_psu_srs_rlc_even(frame, sample_size, n_sites, cs, seed)
+          draw_sample_psu_srs_rlc_even(frame, sample_size, n_psu, cs, seed)
         } else {
           phrutils::phr_assert(
-            !is.null(n_sites) && !is.na(n_sites),
+            !is.null(n_psu) && !is.na(n_psu),
             message = private$..phr_txt(
-              "n_sites is required for the 'simple_random_even' method_site — set the 'n_sites' column in the strata table."
+              "n_psu is required for the 'simple_random_even' method_site — set the 'n_psu' column in the strata table."
             ),
             origin = origin
           )
-          draw_sample_psu_srs_even(frame, n_sites, sample_size, seed)
+          draw_sample_psu_srs_even(frame, n_psu, sample_size, seed)
         }
       } else if (method_site == "simple_random_proportional") {
         if (method_hh == "rlc") {
           phrutils::phr_assert(
-            !is.null(n_sites) && !is.na(n_sites),
+            !is.null(n_psu) && !is.na(n_psu),
             message = private$..phr_txt(
-              "n_sites is required for the 'simple_random_rlc' method — set the 'n_sites' column in the strata table."
+              "n_psu is required for the 'simple_random_rlc' method — set the 'n_psu' column in the strata table."
             ),
             origin = origin
           )
@@ -524,16 +519,16 @@ SamplingFrame <- R6::R6Class(
           } else {
             3L
           }
-          draw_sample_psu_srs_rlc_proportional(frame, sample_size, n_sites, cs, seed)
+          draw_sample_psu_srs_rlc_proportional(frame, sample_size, n_psu, cs, seed)
         } else {
           phrutils::phr_assert(
-            !is.null(n_sites) && !is.na(n_sites),
+            !is.null(n_psu) && !is.na(n_psu),
             message = private$..phr_txt(
-              "n_sites is required for the 'simple_random_proportional' method_site — set the 'n_sites' column in the strata table."
+              "n_psu is required for the 'simple_random_proportional' method_site — set the 'n_psu' column in the strata table."
             ),
             origin = origin
           )
-          draw_sample_psu_srs_proportional(frame, n_sites, sample_size, seed)
+          draw_sample_psu_srs_proportional(frame, n_psu, sample_size, seed)
         }
       } else if (method_site == "proportional") {
         if (method_hh == "rlc") {
@@ -585,9 +580,9 @@ SamplingFrame <- R6::R6Class(
       } else if (method_site == "systematic_even") {
         if (method_hh == "rlc") {
           phrutils::phr_assert(
-            !is.null(n_sites) && !is.na(n_sites),
+            !is.null(n_psu) && !is.na(n_psu),
             message = private$..phr_txt(
-              "n_sites is required for the 'systematic_rlc' method — set the 'n_sites' column in the strata table."
+              "n_psu is required for the 'systematic_rlc' method — set the 'n_psu' column in the strata table."
             ),
             origin = origin
           )
@@ -596,23 +591,23 @@ SamplingFrame <- R6::R6Class(
           } else {
             3L
           }
-          draw_sample_psu_systematic_rlc_even(frame, sample_size, n_sites, cs, seed)
+          draw_sample_psu_systematic_rlc_even(frame, sample_size, n_psu, cs, seed)
         } else {
           phrutils::phr_assert(
-            !is.null(n_sites) && !is.na(n_sites),
+            !is.null(n_psu) && !is.na(n_psu),
             message = private$..phr_txt(
-              "n_sites is required for the 'systematic' method — set the 'n_sites' column in the strata table."
+              "n_psu is required for the 'systematic' method — set the 'n_psu' column in the strata table."
             ),
             origin = origin
           )
-          draw_sample_psu_systematic_even(frame, n_sites, sample_size, seed)
+          draw_sample_psu_systematic_even(frame, n_psu, sample_size, seed)
         }
       } else if (method_site == "systematic_proportional") {
         if (method_hh == "rlc") {
           phrutils::phr_assert(
-            !is.null(n_sites) && !is.na(n_sites),
+            !is.null(n_psu) && !is.na(n_psu),
             message = private$..phr_txt(
-              "n_sites is required for the 'systematic_rlc' method — set the 'n_sites' column in the strata table."
+              "n_psu is required for the 'systematic_rlc' method — set the 'n_psu' column in the strata table."
             ),
             origin = origin
           )
@@ -621,16 +616,16 @@ SamplingFrame <- R6::R6Class(
           } else {
             3L
           }
-          draw_sample_psu_systematic_rlc_proportional(frame, sample_size, n_sites, cs, seed)
+          draw_sample_psu_systematic_rlc_proportional(frame, sample_size, n_psu, cs, seed)
         } else {
           phrutils::phr_assert(
-            !is.null(n_sites) && !is.na(n_sites),
+            !is.null(n_psu) && !is.na(n_psu),
             message = private$..phr_txt(
-              "n_sites is required for the 'systematic' method — set the 'n_sites' column in the strata table."
+              "n_psu is required for the 'systematic' method — set the 'n_psu' column in the strata table."
             ),
             origin = origin
           )
-          draw_sample_psu_systematic_proportional(frame, n_sites, sample_size, seed)
+          draw_sample_psu_systematic_proportional(frame, n_psu, sample_size, seed)
         }
       } else {
         draw_sample_psu_purposive(frame, seed)
@@ -640,7 +635,7 @@ SamplingFrame <- R6::R6Class(
     # @param st_row Data frame single strata row.
     # @param stratum_n_eligible Integer number of eligible units in stratum.
     # @param total_n_eligible Integer total number of eligible units.
-    # @return List with elements: method_site, method_hh, sample_size, n_psu, cluster_size, n_sites.
+    # @return List with elements: method_site, method_hh, sample_size, n_psu, cluster_size.
     # @keywords internal
     ..params_from_strata_row = function(
       st_row,
@@ -676,9 +671,6 @@ SamplingFrame <- R6::R6Class(
         ),
         cluster_size = .na_as_null(
           if ("cluster_size" %in% names(st_row)) st_row$cluster_size[1] else NA
-        ),
-        n_sites = .na_as_null(
-          if ("n_sites" %in% names(st_row)) st_row$n_sites[1] else NA
         )
       )
     }

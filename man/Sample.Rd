@@ -123,7 +123,6 @@ strata rows and calculating sample sizes.
   sampling_method_hh = NULL,
   n_psu = NA_real_,
   cluster_size = NA_real_,
-  n_sites = NA_real_,
   pop_indicator = "General",
   pop_expected_prevalence = NA_real_,
   pop_precision = NA_real_,
@@ -175,9 +174,8 @@ strata rows and calculating sample sizes.
       \item{\code{total_households}}{Numeric total number of households (default: NA).}
       \item{\code{sampling_method_site}}{Character site sampling method (required).}
       \item{\code{sampling_method_hh}}{Character household sampling method.}
-      \item{\code{n_psu}}{Numeric number of primary sampling units (default: NA).}
+      \item{\code{n_psu}}{Numeric number of primary sampling units (sites/clusters) to select (default: NA).}
       \item{\code{cluster_size}}{Numeric cluster size (default: NA).}
-      \item{\code{n_sites}}{Numeric number of sites (default: NA).}
       \item{\code{pop_indicator}}{Character population indicator (default: "General").}
       \item{\code{pop_expected_prevalence}}{Numeric expected prevalence for population (default: NA).}
       \item{\code{pop_precision}}{Numeric precision for population (default: NA).}

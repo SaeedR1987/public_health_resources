@@ -4,7 +4,7 @@
 \alias{draw_sample_psu_rlc}
 \title{Draw PSUs using random location cluster (RLC) sampling}
 \usage{
-draw_sample_psu_rlc(frame, sample_size, n_sites, cluster_size = 3, seed = 42)
+draw_sample_psu_rlc(frame, sample_size, n_psu, cluster_size = 3, seed = 42)
 }
 \arguments{
 \item{frame}{Data frame. Eligible PSUs with a \code{population_size} column.}
@@ -12,7 +12,7 @@ draw_sample_psu_rlc(frame, sample_size, n_sites, cluster_size = 3, seed = 42)
 \item{sample_size}{Integer. Total household sample size (used to derive
 \code{n_clusters = ceiling(sample_size / cluster_size)}).}
 
-\item{n_sites}{Integer. Number of sites (PSUs) to pre-select with PPS
+\item{n_psu}{Integer. Number of sites (PSUs) to pre-select with PPS
 before the cluster allocation step.  Required.}
 
 \item{cluster_size}{Integer. Households per cluster (default \code{3}).}
@@ -28,13 +28,13 @@ before the cluster allocation step.  Required.}
   households only.
 }
 \description{
-First selects \code{n_sites} primary sampling units using PPS sampling
+First selects \code{n_psu} primary sampling units using PPS sampling
 (proportional-to-size, without replacement via \code{pps::ppswor}).  Then
 distributes \code{ceiling(sample_size / cluster_size)} cluster slots
 \strong{evenly} across those pre-selected sites (Hamilton largest-remainder
 method on equal weights, i.e. simple floor + remainder distribution).
 Requires a \code{population_size} column (needed for the PPS site-selection
-step) and \code{n_sites} must be provided.
+step) and \code{n_psu} must be provided.
 }
 \details{
 Reserve clusters (RC) are drawn at the cluster-allocation stage: 3 RC when

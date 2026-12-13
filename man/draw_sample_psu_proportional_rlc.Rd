@@ -34,6 +34,6 @@ interleaved with the main slots: 3 RC when \code{n_clusters <= 10}, 4 when
 \code{10 < n_clusters <= 20}, and 5 when \code{n_clusters > 20}.
 }
 \details{
-Requires a \code{population_size} column.  \code{n_sites} does not apply —
+Requires a \code{population_size} column.  \code{n_psu} does not apply —
 all eligible PSUs participate.
 }

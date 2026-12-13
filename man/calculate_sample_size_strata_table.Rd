@@ -31,8 +31,9 @@ The resulting field-plan values are written back into \code{sample_table}:
   \item \code{num_interview_per_enum_per_day} — estimated interviews per
     enumerator per working day.
   \item \code{num_days} — estimated number of data-collection days needed.
-  \item \code{n_psu} — number of PSUs required (\code{NA} for simple random
-    designs); written into the existing \code{n_psu} column.
+  \item \code{n_psu} — number of PSUs required (cluster designs only; a
+    user-supplied \code{n_psu} is kept for other designs); written into the
+    existing \code{n_psu} column.
   \item \code{cluster_size} — cluster size (\code{NA} for simple random
     designs); written into the existing \code{cluster_size} column.
 }

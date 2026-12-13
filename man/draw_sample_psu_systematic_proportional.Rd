@@ -4,14 +4,14 @@
 \alias{draw_sample_psu_systematic_proportional}
 \title{Draw PSUs using systematic random sampling with proportional allocation}
 \usage{
-draw_sample_psu_systematic_proportional(frame, n_sites, sample_size, seed = 42)
+draw_sample_psu_systematic_proportional(frame, n_psu, sample_size, seed = 42)
 }
 \arguments{
 \item{frame}{Data frame. Eligible PSUs. A \code{population_size} column
 is optional; if absent or all-zero the household sample allocation is
 evenly distributed across selected PSUs.}
 
-\item{n_sites}{Integer. Number of main sites (PSUs) to select.}
+\item{n_psu}{Integer. Number of main sites (PSUs) to select.}
 
 \item{sample_size}{Integer. Total household sample size to allocate.}
 
@@ -24,14 +24,14 @@ evenly distributed across selected PSUs.}
   \code{allocated_sample}.
 }
 \description{
-Selects \code{n_sites} PSUs systematically (population size is ignored for
+Selects \code{n_psu} PSUs systematically (population size is ignored for
 site selection). The household sample is then allocated across selected
 main PSUs proportional to \code{population_size} when available and
 positive; otherwise allocation is distributed evenly.
 }
 \details{
-In addition to the \code{n_sites} main PSUs, reserve clusters (RC) are
-drawn in the same systematic pass: 3 RC when \code{n_sites <= 10}, 4 when
-\code{10 < n_sites <= 20}, and 5 when \code{n_sites > 20}. Sequential
+In addition to the \code{n_psu} main PSUs, reserve clusters (RC) are
+drawn in the same systematic pass: 3 RC when \code{n_psu <= 10}, 4 when
+\code{10 < n_psu <= 20}, and 5 when \code{n_psu > 20}. Sequential
 numbering continues across the RC positions.
 }
