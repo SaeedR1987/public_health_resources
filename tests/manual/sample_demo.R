@@ -56,7 +56,7 @@ sample$add_stratum(
   avg_travel_time = 60,
   sampling_method_site = "systematic",
   sampling_method_hh = "systematic",
-  n_sites = 10
+  n_psu = 10
 )
 
 sample$add_stratum(
@@ -78,7 +78,7 @@ sample$add_stratum(
   rate_nonresponse = 10,
   sampling_method_site = "proportional",
   sampling_method_hh = "systematic",
-  n_sites = 30
+  n_psu = 30
 )
 
 sample$add_stratum(
@@ -94,7 +94,7 @@ sample$add_stratum(
   rate_indicator = "crude_death_rate",
   sampling_method_site = "simple_random",
   sampling_method_hh = "rlc",
-  n_sites = 10
+  n_psu = 10
 )
 
 sample$calculate_sample_sizes()

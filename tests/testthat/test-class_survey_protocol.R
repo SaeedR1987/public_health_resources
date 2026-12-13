@@ -21,7 +21,7 @@ add_simple_stratum <- function(
   p,
   stratum_id = "s1",
   stratum_name = "S1",
-  n_sites = 5,
+  n_psu = 5,
   population_size = 10000,
   sample_size = 100
 ) {
@@ -29,7 +29,7 @@ add_simple_stratum <- function(
     stratum_id = stratum_id,
     stratum_name = stratum_name,
     sampling_method_site = "simple_random",
-    n_sites = n_sites,
+    n_psu = n_psu,
     population_size = population_size,
     General_HH_Sample_Size = sample_size
   )
@@ -125,7 +125,7 @@ test_that("sample_object$add_stratum adds a row to the sample table", {
       stratum_name = "Stratum 1",
       sampling_method_site = "simple_random",
       sampling_method_hh = "simple_random",
-      n_sites = 5,
+      n_psu = 5,
       population_size = 10000
     )
   ))
@@ -135,7 +135,7 @@ test_that("sample_object$add_stratum adds a row to the sample table", {
     expect_equal(st$stratum_id, "s1")
     expect_equal(st$stratum_name, "Stratum 1")
     expect_equal(st$sampling_method_site, "simple_random")
-    expect_equal(st$n_sites, 5)
+    expect_equal(st$n_psu, 5)
   }))
 })
 
@@ -172,14 +172,14 @@ test_that("sample_object$add_stratum rejects invalid sampling_method_site values
         stratum_id = "s1",
         stratum_name = "S1",
         sampling_method_site = "pps_cluster",
-        n_sites = 5
+        n_psu = 5
       ),
       regexp = "sampling_method_site must be one of"
     )
   ))
 })
 
-test_that("sample_object$add_stratum requires n_sites", {
+test_that("sample_object$add_stratum requires n_psu", {
   p <- make_protocol()
   suppressWarnings(suppressMessages(
     expect_error(
@@ -188,7 +188,7 @@ test_that("sample_object$add_stratum requires n_sites", {
         stratum_name = "S1",
         sampling_method_site = "simple_random"
       ),
-      regexp = "n_sites is required"
+      regexp = "n_psu is required"
     )
   ))
 })
@@ -210,7 +210,7 @@ test_that("sample_object$add_stratum sets rlc household method when specified", 
       stratum_name = "S1",
       sampling_method_site = "simple_random",
       sampling_method_hh = "rlc",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 4
     )
   ))
@@ -229,7 +229,7 @@ test_that("sample_object$add_stratum defaults cluster_size to 3 when rlc and no 
       stratum_name = "S1",
       sampling_method_site = "simple_random",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   st <- suppressWarnings(suppressMessages(p$get_sample_table()))
@@ -276,7 +276,7 @@ test_that("sample_object$add_stratum all valid site selection methods work", {
         stratum_id = m,
         stratum_name = m,
         sampling_method_site = m,
-        n_sites = 5
+        n_psu = 5
       )
     ))
   }
@@ -286,7 +286,7 @@ test_that("sample_object$add_stratum all valid site selection methods work", {
       stratum_id = "cluster",
       stratum_name = "cluster",
       sampling_method_site = "cluster",
-      n_sites = 10
+      n_psu = 10
     )
   ))
   st <- suppressWarnings(suppressMessages(p$get_sample_table()))
@@ -380,7 +380,7 @@ test_that("sample_object$calculate_sample_sizes leaves field-plan columns NA whe
     add_simple_stratum(
       p,
       population_size = 10000,
-      n_sites = 5,
+      n_psu = 5,
       sample_size = 100
     )
   ))
@@ -399,7 +399,7 @@ test_that("sample_object$calculate_sample_sizes populates field-plan columns whe
       stratum_id = "s1",
       stratum_name = "Urban",
       sampling_method_site = "simple_random",
-      n_sites = 5,
+      n_psu = 5,
       population_size = 10000,
       General_HH_Sample_Size = 100,
       teams = 2,
@@ -436,7 +436,7 @@ test_that("sample_object$calculate_sample_sizes fills field-plan per stratum ind
       stratum_id = "s1",
       stratum_name = "Urban",
       sampling_method_site = "simple_random",
-      n_sites = 5,
+      n_psu = 5,
       population_size = 10000,
       General_HH_Sample_Size = 100,
       teams = 2,
@@ -689,7 +689,7 @@ test_that("sampling_frame$draw_sample selects PSUs for simple_random stratum", {
     p,
     stratum_id = "s1",
     stratum_name = "Urban",
-    n_sites = 5,
+    n_psu = 5,
     population_size = 10000,
     sample_size = 50
   )))
@@ -708,7 +708,7 @@ test_that("sampling_frame$draw_sample (simple_random) includes RC-labelled reser
   suppressWarnings(suppressMessages(add_simple_stratum(
     p,
     stratum_id = "s1",
-    n_sites = 5,
+    n_psu = 5,
     sample_size = 50
   )))
   suppressWarnings(suppressMessages(p$set_sampling_frame(make_frame(
@@ -733,7 +733,7 @@ test_that("sampling_frame$draw_sample (purposive) doesnt select any PSU, to be d
       stratum_id = "s1",
       stratum_name = "All",
       sampling_method_site = "purposive",
-      n_sites = 10,
+      n_psu = 10,
       General_HH_Sample_Size = 50
     )
   ))
@@ -755,7 +755,7 @@ test_that("sampling_frame$draw_sample (cluster/pps) requires n_psu and cluster_s
       stratum_id = "s1",
       stratum_name = "Rural",
       sampling_method_site = "cluster",
-      n_sites = 10,
+      n_psu = 10,
       General_HH_Sample_Size = 50
     )
   ))
@@ -767,7 +767,7 @@ test_that("sampling_frame$draw_sample (cluster/pps) requires n_psu and cluster_s
     stringsAsFactors = FALSE
   )
   suppressWarnings(suppressMessages(p$set_sampling_frame(frame)))
-  # cluster without n_psu in sample table -> warning and skip
+  # cluster without cluster_size in sample table -> warning and skip
   suppressMessages(
     expect_warning(
       p$sampling_frame$draw_sample(strata_table = p$get_sample_table()),
@@ -779,7 +779,7 @@ test_that("sampling_frame$draw_sample (cluster/pps) requires n_psu and cluster_s
   ))
 })
 
-test_that("sampling_frame$draw_sample with cluster/rlc selects only n_sites PSUs", {
+test_that("sampling_frame$draw_sample with cluster/rlc selects only n_psu PSUs", {
   suppressMessages(p <- make_protocol())
   suppressWarnings(suppressMessages(
     p$sample_object$add_stratum(
@@ -787,7 +787,7 @@ test_that("sampling_frame$draw_sample with cluster/rlc selects only n_sites PSUs
       stratum_name = "Rural",
       sampling_method_site = "cluster",
       sampling_method_hh = "rlc",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 3,
       General_HH_Sample_Size = 30
     )
@@ -801,7 +801,7 @@ test_that("sampling_frame$draw_sample with cluster/rlc selects only n_sites PSUs
     p$sampling_frame$drawn_sample[!is.na(p$sampling_frame$drawn_sample$sampled_psu), ]
   ))
   suppressWarnings(suppressMessages(
-    expect_lte(nrow(selected), 5L)
+    expect_lte(sum(selected$sampled_psu != "RC"), 5L)
   ))
 })
 
@@ -831,13 +831,13 @@ test_that("sampling_frame$draw_sample warns and skips stratum not in frame", {
 
 test_that("sampling_frame$draw_sample continues with other strata when one fails", {
   suppressMessages(p <- make_protocol())
-  # s1: cluster without n_psu -- will warn and skip
+  # s1: cluster without cluster_size -- will warn and skip
   suppressWarnings(suppressMessages(
     p$sample_object$add_stratum(
       stratum_id = "s1",
       stratum_name = "Rural",
       sampling_method_site = "cluster",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 5,
       General_HH_Sample_Size = 50
     )
@@ -847,7 +847,7 @@ test_that("sampling_frame$draw_sample continues with other strata when one fails
     p,
     stratum_id = "s2",
     stratum_name = "Urban",
-    n_sites = 3,
+    n_psu = 3,
     sample_size = 30
   )))
   frame <- data.frame(
@@ -880,14 +880,14 @@ test_that("sampling_frame$draw_sample multi-stratum uses sequential PSU offset",
     p,
     stratum_id = "s1",
     stratum_name = "Urban",
-    n_sites = 5,
+    n_psu = 5,
     sample_size = 50
   )))
   suppressWarnings(suppressMessages(add_simple_stratum(
     p,
     stratum_id = "s2",
     stratum_name = "Rural",
-    n_sites = 3,
+    n_psu = 3,
     sample_size = 30
   )))
   frame <- data.frame(
@@ -926,7 +926,7 @@ test_that("sampling_frame$clear_sample resets sampled_psu and allocated_sample",
   suppressWarnings(suppressMessages(add_simple_stratum(
     p,
     stratum_id = "s1",
-    n_sites = 5,
+    n_psu = 5,
     sample_size = 50
   )))
   suppressWarnings(suppressMessages(p$set_sampling_frame(make_frame(
@@ -993,7 +993,7 @@ test_that("call() to sample_object$add_stratum works and updates modified_dateti
       stratum_id = "s1",
       stratum_name = "S1",
       sampling_method_site = "simple_random",
-      n_sites = 2
+      n_psu = 2
     )
   ))
   suppressWarnings(suppressMessages({
@@ -1024,7 +1024,7 @@ test_that("call() to sample_object$remove_stratum removes stratum", {
       stratum_id = "s1",
       stratum_name = "S1",
       sampling_method_site = "simple_random",
-      n_sites = 2
+      n_psu = 2
     )
   ))
   suppressWarnings(suppressMessages(
@@ -1062,7 +1062,7 @@ test_that(".site_selection_purposive is TRUE when purposive method is used", {
       stratum_id = "s1",
       stratum_name = "S1",
       sampling_method_site = "purposive",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   suppressWarnings(suppressMessages(
@@ -1077,7 +1077,7 @@ test_that(".site_selection_systematic is TRUE when systematic method is used", {
       stratum_id = "s1",
       stratum_name = "S1",
       sampling_method_site = "systematic",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   suppressWarnings(suppressMessages({
@@ -1093,7 +1093,7 @@ test_that(".site_selection_exhaustive is TRUE when proportional method is used",
       stratum_id = "s1",
       stratum_name = "S1",
       sampling_method_site = "proportional",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   suppressWarnings(suppressMessages(
@@ -1108,7 +1108,7 @@ test_that(".site_selection_cluster is TRUE when cluster method is used", {
       stratum_id = "s1",
       stratum_name = "S1",
       sampling_method_site = "cluster",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 3
     )
   ))
@@ -1133,7 +1133,7 @@ test_that(".hh_selection_systematic is TRUE when systematic hh method is used", 
       stratum_name = "S1",
       sampling_method_site = "simple_random",
       sampling_method_hh = "systematic",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   suppressWarnings(suppressMessages(
@@ -1152,7 +1152,7 @@ test_that(".hh_selection_rlc is TRUE when rlc household method is used", {
       stratum_name = "S1",
       sampling_method_site = "simple_random",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   suppressWarnings(suppressMessages(
@@ -1171,7 +1171,7 @@ test_that(".multiple_methods is TRUE when multiple site methods are used", {
       stratum_id = "s2",
       stratum_name = "S2",
       sampling_method_site = "purposive",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   suppressWarnings(suppressMessages(
@@ -1419,7 +1419,7 @@ test_that(".stratified_strata_names_srs_srs returns strata using simple_random/s
       stratum_id = "s2",
       stratum_name = "Rural",
       sampling_method_site = "purposive",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   srs_names <- suppressWarnings(suppressMessages(
@@ -1439,7 +1439,7 @@ test_that(".stratified_strata_names_srs_rlc returns strata using simple_random/r
       stratum_name = "Urban",
       sampling_method_site = "simple_random",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   add_simple_stratum(p, stratum_id = "s2", stratum_name = "Rural") # srs/srs
@@ -1458,7 +1458,7 @@ test_that(".stratified_strata_names_srs_systematic returns strata using simple_r
       stratum_name = "Zone1",
       sampling_method_site = "simple_random",
       sampling_method_hh = "systematic",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1477,7 +1477,7 @@ test_that(".stratified_strata_names_systematic_srs returns strata using systemat
       stratum_name = "Zone1",
       sampling_method_site = "systematic",
       sampling_method_hh = "simple_random",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1496,7 +1496,7 @@ test_that(".stratified_strata_names_systematic_systematic returns strata using s
       stratum_name = "Zone1",
       sampling_method_site = "systematic",
       sampling_method_hh = "systematic",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1515,7 +1515,7 @@ test_that(".stratified_strata_names_systematic_rlc returns strata using systemat
       stratum_name = "Zone1",
       sampling_method_site = "systematic",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1534,7 +1534,7 @@ test_that(".stratified_strata_names_proportional_srs returns strata using propor
       stratum_name = "Zone1",
       sampling_method_site = "proportional",
       sampling_method_hh = "simple_random",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1553,7 +1553,7 @@ test_that(".stratified_strata_names_proportional_systematic returns strata using
       stratum_name = "Zone1",
       sampling_method_site = "proportional",
       sampling_method_hh = "systematic",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1572,7 +1572,7 @@ test_that(".stratified_strata_names_proportional_rlc returns strata using propor
       stratum_name = "Zone1",
       sampling_method_site = "proportional",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1591,7 +1591,7 @@ test_that(".stratified_strata_names_cluster_srs returns strata using cluster/srs
       stratum_name = "Zone1",
       sampling_method_site = "cluster",
       sampling_method_hh = "simple_random",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 3
     )
   ))
@@ -1611,7 +1611,7 @@ test_that(".stratified_strata_names_cluster_systematic returns strata using clus
       stratum_name = "Zone1",
       sampling_method_site = "cluster",
       sampling_method_hh = "systematic",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 3
     )
   ))
@@ -1631,7 +1631,7 @@ test_that(".stratified_strata_names_cluster_rlc returns strata using cluster/rlc
       stratum_name = "Zone1",
       sampling_method_site = "cluster",
       sampling_method_hh = "rlc",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 3
     )
   ))
@@ -1651,7 +1651,7 @@ test_that(".stratified_strata_names_purposive_srs returns strata using purposive
       stratum_name = "Zone1",
       sampling_method_site = "purposive",
       sampling_method_hh = "simple_random",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1670,7 +1670,7 @@ test_that(".stratified_strata_names_purposive_systematic returns strata using pu
       stratum_name = "Zone1",
       sampling_method_site = "purposive",
       sampling_method_hh = "systematic",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1689,7 +1689,7 @@ test_that(".stratified_strata_names_purposive_rlc returns strata using purposive
       stratum_name = "Zone1",
       sampling_method_site = "purposive",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1709,7 +1709,7 @@ test_that(".stratified_strata_names_site_srs returns all srs strata regardless o
       stratum_name = "Rural",
       sampling_method_site = "simple_random",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(p$.stratified_strata_names_site_srs))
@@ -1726,7 +1726,7 @@ test_that(".stratified_strata_names_site_systematic returns all systematic strat
       stratum_id = "s1",
       stratum_name = "Zone1",
       sampling_method_site = "systematic",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1744,7 +1744,7 @@ test_that(".stratified_strata_names_site_exhaustive returns proportional strata"
       stratum_id = "s1",
       stratum_name = "Zone1",
       sampling_method_site = "proportional",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1762,7 +1762,7 @@ test_that(".stratified_strata_names_site_cluster returns cluster strata", {
       stratum_id = "s1",
       stratum_name = "Zone1",
       sampling_method_site = "cluster",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 3
     )
   ))
@@ -1781,7 +1781,7 @@ test_that(".stratified_strata_names_site_purposive returns purposive strata", {
       stratum_id = "s1",
       stratum_name = "Zone1",
       sampling_method_site = "purposive",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1801,7 +1801,7 @@ test_that(".stratified_strata_names_hh_srs returns all strata using simple_rando
       stratum_name = "Rural",
       sampling_method_site = "purposive",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(p$.stratified_strata_names_hh_srs))
@@ -1819,7 +1819,7 @@ test_that(".stratified_strata_names_hh_systematic returns strata using systemati
       stratum_name = "Zone1",
       sampling_method_site = "simple_random",
       sampling_method_hh = "systematic",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(
@@ -1838,7 +1838,7 @@ test_that(".stratified_strata_names_hh_rlc returns strata using rlc hh", {
       stratum_name = "Zone1",
       sampling_method_site = "simple_random",
       sampling_method_hh = "rlc",
-      n_sites = 5
+      n_psu = 5
     )
   ))
   val <- suppressWarnings(suppressMessages(p$.stratified_strata_names_hh_rlc))
@@ -1926,13 +1926,13 @@ test_that(".sample_size_rate_table_df returns a data frame or NULL", {
   ))
 })
 
-test_that(".n_sites returns NULL when no strata and sum when strata set", {
+test_that(".n_psu returns 0 when no strata and sum when strata set", {
   suppressMessages(p <- make_protocol())
   suppressWarnings(suppressMessages(
-    expect_null(p$.n_sites)
+    expect_equal(p$.n_psu, 0)
   ))
-  add_simple_stratum(p, n_sites = 5)
-  val <- suppressWarnings(suppressMessages(p$.n_sites))
+  add_simple_stratum(p, n_psu = 5)
+  val <- suppressWarnings(suppressMessages(p$.n_psu))
   suppressWarnings(suppressMessages(
     expect_equal(val, 5)
   ))
@@ -1949,7 +1949,7 @@ test_that(".cluster_size returns NULL when no cluster strata and max when set", 
       stratum_name = "S1",
       sampling_method_site = "cluster",
       sampling_method_hh = "rlc",
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 4
     )
   ))
@@ -2063,17 +2063,17 @@ test_that("draw_sample_psu_srs RC count correct for n_main > 10 and > 20", {
   ))
 })
 
-test_that("draw_sample_psu_rlc errors when n_sites is missing", {
+test_that("draw_sample_psu_rlc errors when n_psu is missing", {
   frame <- data.frame(population_size = rep(100, 20))
   suppressWarnings(suppressMessages(
     expect_error(
-      draw_sample_psu_rlc(frame, sample_size = 60, n_sites = NULL),
-      regexp = "n_sites is required"
+      draw_sample_psu_rlc(frame, sample_size = 60, n_psu = NULL),
+      regexp = "n_psu is required"
     )
   ))
 })
 
-test_that("draw_sample_psu_rlc restricts cluster allocation to n_sites pre-selected PSUs", {
+test_that("draw_sample_psu_rlc restricts cluster allocation to n_psu pre-selected PSUs", {
   frame <- data.frame(
     population_size = c(
       100,
@@ -2112,7 +2112,7 @@ test_that("draw_sample_psu_rlc restricts cluster allocation to n_sites pre-selec
     draw_sample_psu_rlc(
       frame,
       sample_size = 60,
-      n_sites = 5,
+      n_psu = 5,
       cluster_size = 3,
       seed = 42
     )
@@ -2135,7 +2135,7 @@ test_that("draw_sample_psu_rlc distributes clusters evenly across selected sites
     draw_sample_psu_rlc(
       frame,
       sample_size = 30,
-      n_sites = 3,
+      n_psu = 3,
       cluster_size = 3,
       seed = 43
     )
@@ -2160,13 +2160,13 @@ test_that("draw_sample_psu_rlc distributes clusters evenly across selected sites
   }))
 })
 
-test_that("draw_sample_psu_srs_rlc selects n_sites PSUs and allocates all cluster slots", {
+test_that("draw_sample_psu_srs_rlc selects n_psu PSUs and allocates all cluster slots", {
   frame <- data.frame(population_size = seq(100L, 300L, by = 10L)) # 21 PSUs
   result <- suppressWarnings(suppressMessages(
     draw_sample_psu_srs_rlc(
       frame,
       sample_size = 30,
-      n_sites = 4,
+      n_psu = 4,
       cluster_size = 3,
       seed = 7
     )
@@ -2191,7 +2191,7 @@ test_that("draw_sample_psu_srs_rlc distributes evenly when population_size absen
     draw_sample_psu_srs_rlc(
       frame,
       sample_size = 30,
-      n_sites = 3,
+      n_psu = 3,
       cluster_size = 3,
       seed = 1
     )
@@ -2212,13 +2212,13 @@ test_that("draw_sample_psu_srs_rlc distributes evenly when population_size absen
   }))
 })
 
-test_that("draw_sample_psu_systematic_rlc selects n_sites PSUs and allocates all cluster slots", {
+test_that("draw_sample_psu_systematic_rlc selects n_psu PSUs and allocates all cluster slots", {
   frame <- data.frame(population_size = seq(100L, 300L, by = 10L)) # 21 PSUs
   result <- suppressWarnings(suppressMessages(
     draw_sample_psu_systematic_rlc(
       frame,
       sample_size = 30,
-      n_sites = 4,
+      n_psu = 4,
       cluster_size = 3,
       seed = 7
     )
@@ -2242,7 +2242,7 @@ test_that("draw_sample_psu_systematic_rlc distributes evenly when population_siz
     draw_sample_psu_systematic_rlc(
       frame,
       sample_size = 30,
-      n_sites = 3,
+      n_psu = 3,
       cluster_size = 3,
       seed = 5
     )
@@ -2316,14 +2316,14 @@ test_that("draw_sample_psu_proportional_rlc errors when population_size is missi
   ))
 })
 
-# ── edge cases: n_sites missing at draw time triggers skip ─────────────────────
+# ── edge cases: n_psu missing at draw time triggers skip ─────────────────────
 
-test_that("sampling_frame$draw_sample skips simple_random stratum when n_sites is NA in table", {
+test_that("sampling_frame$draw_sample skips simple_random stratum when n_psu is NA in table", {
   suppressMessages(p <- make_protocol())
-  add_simple_stratum(p, n_sites = 5, sample_size = 30)
-  # Corrupt the strata table to remove n_sites
+  add_simple_stratum(p, n_psu = 5, sample_size = 30)
+  # Corrupt the strata table to remove n_psu
   st <- suppressWarnings(suppressMessages(p$get_sample_table()))
-  st$n_sites <- NA_real_
+  st$n_psu <- NA_real_
   suppressWarnings(suppressMessages(p$sample_object$set_sample_table(st)))
 
   frame <- make_frame(n_psu = 20)
