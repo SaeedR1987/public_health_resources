@@ -26,11 +26,16 @@
 #' Determine the number of reserve clusters
 #'
 #' Determine the number of reserve clusters to add based on the main draw size.
-#' Returns 3 for n_main <= 10, 4 for n_main <= 20, and 5 for n_main > 20.
+#' Returns 3 for n_main <= 10, 4 for n_main <= 20, and 5 for n_main > 20,
+#' unless an override is active (see \code{with_reserve_override()}).
 #'
 #' @param n_main Integer. Number of main (non-reserve) clusters.
 #' @keywords internal
 n_reserve_clusters <- function(n_main) {
+  override <- .sampling_state$n_reserve
+  if (!is.null(override)) {
+    return(as.integer(override))
+  }
   if (n_main <= 10L) {
     3L
   } else if (n_main <= 20L) {
@@ -38,6 +43,27 @@ n_reserve_clusters <- function(n_main) {
   } else {
     5L
   }
+}
+
+# Holds the user-chosen number of reserve clusters while a draw is running.
+# NULL means "use the default rule in n_reserve_clusters()".
+.sampling_state <- new.env(parent = emptyenv())
+.sampling_state$n_reserve <- NULL
+
+# Set (or clear, with NULL) the reserve cluster override. Returns the previous
+# value so callers can restore it.
+set_reserve_override <- function(n_reserve) {
+  previous <- .sampling_state$n_reserve
+  if (!is.null(n_reserve)) {
+    ok <- is.numeric(n_reserve) && length(n_reserve) == 1L &&
+      !is.na(n_reserve) && n_reserve >= 0 && n_reserve == round(n_reserve)
+    if (!ok) {
+      stop("n_reserve must be NULL or a single non-negative whole number.", call. = FALSE)
+    }
+    n_reserve <- as.integer(n_reserve)
+  }
+  .sampling_state$n_reserve <- n_reserve
+  invisible(previous)
 }
 
 # Assign sequential labels and "RC" to a drawn set of n_total slots in draw

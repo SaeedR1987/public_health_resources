@@ -45,6 +45,7 @@ Suggests:
     ggridges,
     ggradar,
     mockery,
+    pkgload,
     rsvg,
     shiny,
     stringr,

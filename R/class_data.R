@@ -2383,10 +2383,22 @@ Data <- R6::R6Class(
           sys_args <- as.list(filename)
           if (!"package" %in% names(sys_args)) sys_args$package <- "phr"
 
+          # Packages loaded with pkgload::load_all() are invisible to
+          # system.file() called from phr, so fall back to pkgload's shim.
+          schema_path <- do.call(system.file, sys_args)
+          if (
+            !nzchar(schema_path) &&
+            requireNamespace("pkgload", quietly = TRUE) &&
+            isTRUE(tryCatch(
+              pkgload::is_dev_package(sys_args$package),
+              error = function(e) FALSE
+            ))
+          ) {
+            schema_path <- do.call(pkgload::shim_system.file, sys_args)
+          }
+
           df_schema <- tryCatch(
-            readxl::read_xlsx(
-              do.call(system.file, sys_args)
-            ),
+            readxl::read_xlsx(schema_path),
             error = function(e) {
 
               phrutils::phr_warning(
