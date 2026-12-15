@@ -60,7 +60,6 @@ Config/testthat/edition: 3
 Collate:
     'class_asset.R'
     'class_document.R'
-    'class_ana_framework.R'
     'class_cleaning_log.R'
     'class_data.R'
     'class_data_analytics.R'
