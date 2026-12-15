@@ -114,10 +114,15 @@ SamplingFrame <- R6::R6Class(
     #' @description Draw a sample from a sampling frame.
     #' @param strata_table Optional strata table. Defaults to \code{sample_table}.
     #' @param seed Integer random seed.
+    #' @param n_reserve Optional number of reserve clusters to draw in addition
+    #'   to the main clusters. \code{NULL} (default) uses the standard rule
+    #'   (3, 4 or 5 depending on the number of main clusters); \code{0} draws none.
     #' @return Invisibly returns \code{self}.
-    draw_sample = function(strata_table = NULL, seed = 43) {
+    draw_sample = function(strata_table = NULL, seed = 43, n_reserve = NULL) {
       origin <- "SamplingFrame$draw_sample"
       private$..touch(log = TRUE, touch = FALSE, name = origin, message = "Starting draw_sample.")
+      previous_reserve <- set_reserve_override(n_reserve)
+      on.exit(set_reserve_override(previous_reserve), add = TRUE)
       n_sampled <- 0L
       n_skipped <- 0L
 

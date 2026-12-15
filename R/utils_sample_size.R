@@ -774,7 +774,7 @@ calculate_sample_size_strata_table <- function(sample_table) {
         # ---- General (population-level) sample size -------------------------
         if (!is.na(row$pop_expected_prevalence) && !is.na(row$pop_precision)) {
           design_effect <- if (
-            !is.na(row$pop_design_effect) && row$pop_design_effect > 1
+            !is.na(row$pop_design_effect) && row$pop_design_effect >= 1
           ) {
             row$pop_design_effect
           } else {
@@ -821,7 +821,7 @@ calculate_sample_size_strata_table <- function(sample_table) {
             row$ind_avg_hh_size > 0
         ) {
           design_effect <- if (
-            !is.na(row$ind_design_effect) && row$ind_design_effect > 1
+            !is.na(row$ind_design_effect) && row$ind_design_effect >= 1
           ) {
             row$ind_design_effect
           } else {
@@ -876,7 +876,7 @@ calculate_sample_size_strata_table <- function(sample_table) {
             row$rate_avg_hh_size > 0
         ) {
           design_effect <- if (
-            !is.na(row$rate_design_effect) && row$rate_design_effect > 1
+            !is.na(row$rate_design_effect) && row$rate_design_effect >= 1
           ) {
             row$rate_design_effect
           } else {
